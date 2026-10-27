@@ -153,6 +153,23 @@
   .body{padding:11px 12px 12px}
   .nombre{font-size:15.5px;font-weight:800;line-height:1.2;margin:0 0 3px}
   .sub{font-size:12px;color:var(--muted);margin-bottom:9px}
+  /* Precio de los pisos (0-50 m² contado, ya con el recargo): va entre el
+     detalle y los m² porque es lo primero que mira el vendedor para cotizar. */
+  .precio{margin:0 0 9px}
+  .precio .pr1,.precio .pr2{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px}
+  .precio .pr1 b{font-size:20px;font-weight:900;color:var(--negro);letter-spacing:-.2px}
+  .precio .pr2{margin-top:1px}
+  .precio .pr2 b{font-size:15.5px;font-weight:800;color:var(--oro-dark)}
+  .precio span{font-size:11.5px;font-weight:700;color:var(--muted)}
+  /* escala de descuento por cantidad: solo en los pisos que la tienen */
+  table.dto{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+  table.dto th{font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;
+    color:var(--muted);text-align:right;padding:3px 0;border-bottom:1px solid var(--linea)}
+  table.dto th:first-child{text-align:left}
+  table.dto td{padding:4px 0;border-bottom:1px dashed var(--linea);text-align:right;font-weight:700}
+  table.dto td:first-child{text-align:left;font-weight:600}
+  table.dto th+th,table.dto td+td{padding-left:14px}
+  table.dto td i{font-style:normal;font-weight:800;color:var(--ok);margin-left:5px}
   .stock{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .pill{font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;background:#f0ede6}
   .pill.m2{background:#fbeecb;color:var(--oro-dark)}
@@ -309,7 +326,7 @@ var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9bYvlWTbq8h736zhANFc
 // revisarActualizacion() más abajo. Si no se toca acá, un cambio nuevo
 // publicado en GitHub Pages puede quedar invisible para el que ya tenía la
 // pestaña abierta.
-var APP_BUILD = "2026-09-21c";
+var APP_BUILD = "2026-10-27b";
 
 // Orden preferido y etiquetas. Los chips se arman según qué categorías haya en el stock.
 // Orden de las solapas: es el que pidió Nicolás, por cómo se venden.
@@ -319,7 +336,7 @@ var CAT_LABEL = {flotante:'Piso flotante',vinilico:'Piso vinílico',deck:'Deck',
 var CAT_SHORT = {flotante:'Flotante',vinilico:'Vinílico',deck:'Deck',
   revestimiento:'Revestimiento',porcelanato:'Porcelanato',accesorio:'Accesorio'};
 
-var state = { productos:[], accesorios:[], cat:'todos', q:'', m2:null, actualizado:null, uso:null };
+var state = { productos:[], accesorios:[], cat:'todos', q:'', m2:null, actualizado:null, uso:null, preciosDe:'', dolar:0, dolarFecha:'' };
 
 // Los accesorios se muestran en tres solapas: los adhesivos no tienen nada que
 // ver con zócalos ni varillas y el vendedor los busca por separado.
@@ -492,7 +509,7 @@ function init(){
   if(!getUrl()){ document.getElementById('setup').style.display='block'; document.getElementById('estado').textContent=''; return; }
   // mostrar cache guardado al toque, y refrescar en segundo plano
   var cache = localStorage.getItem('stock_cache');
-  if(cache){ try{ var c=JSON.parse(cache); state.productos=c.productos; state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; render(); setEstado(); }catch(e){} }
+  if(cache){ try{ var c=JSON.parse(cache); state.productos=c.productos; state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; state.preciosDe=c.preciosDe||''; state.dolar=c.dolar||0; state.dolarFecha=c.dolarFecha||''; render(); setEstado(); }catch(e){} }
   cargar(false);
 }
 
@@ -506,8 +523,8 @@ function cargar(force){
     .then(function(d){
       if(!d.ok) throw new Error(d.error||'error');
       state.productos=d.productos; state.accesorios=d.accesorios||[]; state.actualizado=d.actualizado;
-      state.uso=d.uso||null;
-      localStorage.setItem('stock_cache', JSON.stringify({productos:d.productos, accesorios:d.accesorios||[], actualizado:d.actualizado}));
+      state.uso=d.uso||null; state.preciosDe=d.preciosDe||''; state.dolar=d.dolar||0; state.dolarFecha=d.dolarFecha||'';
+      localStorage.setItem('stock_cache', JSON.stringify({productos:d.productos, accesorios:d.accesorios||[], actualizado:d.actualizado, preciosDe:state.preciosDe, dolar:state.dolar, dolarFecha:state.dolarFecha}));
       render(); setEstado(); pintarUso();
     })
     .catch(function(err){
@@ -712,6 +729,41 @@ function estadoStock(p){
   return '';
 }
 
+// Precio de los pisos: lo calcula el backend (monto "0-50 m² contado" de la
+// planilla de precios + recargo por m²) y solo viene en p.precio cuando el SKU
+// cruza exacto con la lista. p.dto (si lo hay) es la escala de descuento por
+// cantidad: [[rango, USD por m², % de descuento], ...]. Los pesos son USD por
+// m² x dólar Banco Nación venta (state.dolar, lo manda el backend); sin dólar
+// no se muestran. Sin precio, no se muestra nada.
+var RANGO_TXT={'50-100':'50–100 m²','100-200':'100–200 m²','200-250':'200–250 m²','250+':'250+ m² · mayorista'};
+function fmtNum(n,dec){
+  var s=(Math.round(n*Math.pow(10,dec))/Math.pow(10,dec)).toFixed(dec).split('.');
+  s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return s.join(',');
+}
+function fmtUsd(n){ return fmtNum(n,2); }
+function fmtArs(n){ return '$ '+fmtNum(n,0); }
+function precioFila(p){
+  if(p.precio==null) return '';
+  var d=state.dolar||0;
+  var lista=state.preciosDe?(' · '+esc(state.preciosDe)):'';
+  var h='<div class="precio">'
+    +'<div class="pr1"><b>US$ '+fmtUsd(p.precio)+'</b><span>por m² · 0-50 m² contado'+lista+'</span></div>';
+  if(d){
+    var f=state.dolarFecha?(' ('+state.dolarFecha.slice(8,10)+'/'+state.dolarFecha.slice(5,7)+')'):'';
+    var dTxt=d%1?('$ '+fmtNum(d,2)):fmtArs(d);
+    h+='<div class="pr2"><b>'+fmtArs(p.precio*d)+'</b><span>por m² · dólar BNA venta '+dTxt+f+'</span></div>';
+  }
+  if(p.dto && p.dto.length){
+    h+='<table class="dto"><thead><tr><th>Descuento por cantidad</th><th>US$/m²</th>'+(d?'<th>$/m²</th>':'')+'</tr></thead><tbody>'
+      +p.dto.map(function(x){
+        return '<tr><td>'+(RANGO_TXT[x[0]]||esc(x[0]))+'<i>−'+x[2]+'%</i></td><td>'+fmtUsd(x[1])+'</td>'
+          +(d?'<td>'+fmtArs(x[1]*d)+'</td>':'')+'</tr>';
+      }).join('')+'</tbody></table>';
+  }
+  return h+'</div>';
+}
+
 // Cartel grande de "nuevo ingreso" / "reingreso de stock" (lo pone marcarMovimientos
 // en el backend, comparando contra la corrida anterior). Sin novedad, no devuelve nada.
 function cartelMovimiento(x){
@@ -736,6 +788,7 @@ function card(p){
   +   '<div class="body">'
   +     '<p class="nombre">'+esc(p.nombre)+'</p>'
   +     '<p class="sub">'+esc([p.tipo,p.mm,p.codigo?('Cód. '+p.codigo):'',p.sku?('SKU '+p.sku):''].filter(Boolean).join(' · '))+'</p>'
+  +     precioFila(p)
   +     '<div class="stock">'
   +       (p.m2!=null?'<span class="pill m2">'+m2+' m²</span>':'')
   +       '<span class="pill cajas">'+cajas+' '+esc(p.unidad||'cajas')+'</span>'
