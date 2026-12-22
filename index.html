@@ -509,8 +509,68 @@ function init(){
   if(!getUrl()){ document.getElementById('setup').style.display='block'; document.getElementById('estado').textContent=''; return; }
   // mostrar cache guardado al toque, y refrescar en segundo plano
   var cache = localStorage.getItem('stock_cache');
-  if(cache){ try{ var c=JSON.parse(cache); state.productos=c.productos; state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; state.preciosDe=c.preciosDe||''; state.dolar=c.dolar||0; state.dolarFecha=c.dolarFecha||''; render(); setEstado(); }catch(e){} }
+  if(cache){ try{ var c=JSON.parse(cache); state.productos=corregirWeb(c.productos); state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; state.preciosDe=c.preciosDe||''; state.dolar=c.dolar||0; state.dolarFecha=c.dolarFecha||''; render(); setEstado(); }catch(e){} }
   cargar(false);
+}
+
+// ====== CORRECCIÓN DE LINKS Y FOTOS DE LA WEB ======
+// El Apps Script cruza la planilla con la web por código o nombre, y a veces
+// elige una página que comparte el código pero es OTRO producto: el ángulo KC06
+// en vez del revestimiento, un homogéneo Hyundai 1519 en vez del flotante 1519.
+// Acá se pisa el link y las fotos de la web con los correctos. Las fotos subidas
+// por el equipo no se tocan. Se busca por nombre/código y no por id, porque el id
+// cambia cuando en la planilla agregan texto ("RE INGRESO EN SEPTIEMBRE").
+var WEB_BASE='https://www.pewenpisos.com.ar/';
+var CORRECCIONES=[
+  {c:'revestimiento', t:/EXTERIOR/i, n:/^laos/i, k:/(?:)/i, s:'revestimiento-exterior-laos',
+   f:["Revestimiento-Exterior-Laos.jpg", "Revestimiento-Exterior-Laos-2.jpg", "Revestimiento-Exterior-Laos-3.jpg"]},
+  {c:'revestimiento', t:/EXTERIOR/i, n:/^lapacho y negro/i, k:/(?:)/i, s:'revestimiento-exterior-lapacho-y-negro-kc06-kc13',
+   f:["Revestimiento-Exterior-Lapacho-y-Negro-KC06-KC13-1.jpg", "Revestimiento-Exterior-Lapacho-y-Negro-KC06-KC13-2.jpg", "Revestimiento-Exterior-Lapacho-y-Negro-KC06-KC13-3.jpg"]},
+  {c:'revestimiento', t:/EXTERIOR/i, n:/^cider/i, k:/(?:)/i, s:'revestimiento-exterior-flat-cider-kc06',
+   f:["Revestimiento-WPC-Flat-Cider-KC06-1.jpg", "Revestimiento-WPC-Flat-Cider-KC06-2.jpg", "Revestimiento-WPC-Flat-Cider-KC06-3.jpg"]},
+  {c:'revestimiento', t:/EXTERIOR/i, n:/^negro/i, k:/KC13D/i, s:'revestimiento-exterior-negro-kc13d',
+   f:["Revestimiento-Exterior-Negro-KC13D-1.jpg", "Revestimiento-Exterior-Negro-KC13D-2.jpg", "Revestimiento-Exterior-Negro-KC13D-3.jpg"]},
+  {c:'revestimiento', t:/INTERIOR/i, n:/^negro mate/i, k:/(?:)/i, s:'revestimiento-interior-eps-1-negro-mate',
+   f:["Revestimiento-EPS-Negro-Mate-1.jpg", "Revestimiento-EPS-Negro-Mate-2.jpg", "Revestimiento-EPS-Negro-Mate-3.jpg"]},
+  {c:'revestimiento', t:/INTERIOR/i, n:/^lapacho/i, k:/(?:)/i, s:'revestimiento-interior-eps-12-lapacho',
+   f:["Revestimiento-EPS-Lapacho-1.jpg", "Revestimiento-EPS-Lapacho-2.jpg", "Revestimiento-EPS-Lapacho-3.jpg"]},
+  {c:'revestimiento', t:/INTERIOR/i, n:/^roble$/i, k:/(?:)/i, s:'revestimiento-interior-acanalado-roble', sinDrive:1,
+   f:["Revestimiento-Exterior-Acanalado-Roble.jpg", "Revestimiento-Exterior-Acanalado-Roble-2.jpg", "Revestimiento-Exterior-Acanalado-Roble-3.jpg"]},
+  {c:'revestimiento', t:/SLIMWOOD/i, n:/^duna.*acanalado/i, k:/(?:)/i, s:'revestimiento-slimwood-bamboo-acanalado-duna',
+   f:["Revestimiento-Slimwood-Bamboo-Acanalado-Duna_1.jpg", "Revestimiento-Slimwood-Bamboo-Duna_2.jpg"]},
+  {c:'revestimiento', t:/SLIMWOOD/i, n:/^senda.*acanalado/i, k:/(?:)/i, s:'revestimiento-slimwood-bamboo-acanalado-senda',
+   f:["Revestimiento-Slimwood-Bamboo-Acanalado-Senda_1.jpg", "Revestimiento-Slimwood-Bamboo-Senda_2.jpg"]},
+  {c:'flotante', t:/(?:)/i, n:/^heirloom oak/i, k:/1519/i, s:'piso-flotante-water-resistant-1519-heriloom-oak',
+   f:["Krono-Original-ORCA-1519-Heriloom-Oak.jpg", "Krono-Original-ORCA-1519-Heriloom-Oak-2.jpg", "Krono-Original-ORCA-1519-Heriloom-Oak-3.jpg"]},
+  {c:'flotante', t:/(?:)/i, n:/^ticino walnut/i, k:/(?:)/i, s:'piso-flotante-1440-ticino-walnut', sinDrive:1,
+   f:["Kronotex-D-1440-Ticino-Walnut.jpg", "Kronotex-D-1440-Ticino-Walnut-2.jpg", "Kronotex-D-1440-Ticino-Walnut-3.jpg"]},
+  {c:'deck', t:/(?:)/i, n:/^roble clasico/i, k:/(?:)/i, s:'noble-roble-clasico-t4-2-9mts', sinDrive:1,
+   f:["Noble-Roble-Clasico-T4.jpg", "Noble-Roble-Clasico-T4-2.jpg", "Noble-Roble-Clasico-T4-3.jpg"]},
+  {c:'vinilico', t:/(?:)/i, n:/^concreto/i, k:/3001/i, s:'3001-concreto', sinDrive:1,
+   f:["Tablet-3001-Concreto.jpg", "Tablet-3001-Concreto-2.jpg", "Tablet-3001-Concreto-3.jpg"]}
+];
+// Un piso o revestimiento nunca puede apuntar a estas páginas: si pasa y no hay
+// corrección cargada, es preferible sin link antes que mandarle otro producto al cliente.
+var LINK_AJENO=/\/producto\/[^\/]*(angulo|capuchon|homogeneos|heterogeneos)/i;
+
+function corregirWeb(lista){
+  (lista||[]).forEach(function(p){
+    var r=null, nom=String(p.nombre||'').trim();
+    for(var i=0;i<CORRECCIONES.length && !r;i++){
+      var x=CORRECCIONES[i];
+      if(x.c===p.categoria && x.t.test(p.tipo||'') && x.n.test(nom) && x.k.test(p.codigo||'')) r=x;
+    }
+    if(!r && !LINK_AJENO.test(p.link||'')) return;
+    var web = r ? r.f.map(function(a){ var u=WEB_BASE+'wp-content/uploads/'+a; return {u:u, d:u, c:'', o:'web', n:''}; }) : [];
+    var otras=(p.fotos||[]).filter(function(f){
+      if(f.o==='web') return false;
+      return f.o!=='drive' || !((r&&r.sinDrive) || /angulo/i.test(f.n||''));
+    });
+    p.fotos=otras.filter(function(f){ return f.o==='equipo'; }).concat(web, otras.filter(function(f){ return f.o!=='equipo'; }));
+    p.foto=p.fotos.length ? p.fotos[0].u : '';
+    p.link=r ? WEB_BASE+'producto/'+r.s+'/' : '';
+  });
+  return lista;
 }
 
 function cargar(force){
@@ -522,7 +582,7 @@ function cargar(force){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(!d.ok) throw new Error(d.error||'error');
-      state.productos=d.productos; state.accesorios=d.accesorios||[]; state.actualizado=d.actualizado;
+      state.productos=corregirWeb(d.productos); state.accesorios=d.accesorios||[]; state.actualizado=d.actualizado;
       state.uso=d.uso||null; state.preciosDe=d.preciosDe||''; state.dolar=d.dolar||0; state.dolarFecha=d.dolarFecha||'';
       localStorage.setItem('stock_cache', JSON.stringify({productos:d.productos, accesorios:d.accesorios||[], actualizado:d.actualizado, preciosDe:state.preciosDe, dolar:state.dolar, dolarFecha:state.dolarFecha}));
       render(); setEstado(); pintarUso();
