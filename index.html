@@ -357,7 +357,7 @@ function esChipAcc(id){
 }
 // Texto sobre el que busca el buscador de accesorios.
 function textoAcc(a){
-  return (a.tono+' '+a.tipo+' '+(a.unidad||'')).toLowerCase();
+  return (a.tono+' '+a.tipo+' '+(a.sku||'')+' '+(a.unidad||'')).toLowerCase();
 }
 function textoProd(p){
   return (p.nombre+' '+p.tipo+' '+p.codigo+' '+(p.sku||'')+' '+(CAT_LABEL[p.categoria]||'')).toLowerCase();
@@ -509,8 +509,268 @@ function init(){
   if(!getUrl()){ document.getElementById('setup').style.display='block'; document.getElementById('estado').textContent=''; return; }
   // mostrar cache guardado al toque, y refrescar en segundo plano
   var cache = localStorage.getItem('stock_cache');
-  if(cache){ try{ var c=JSON.parse(cache); state.productos=corregirWeb(c.productos); state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; state.preciosDe=c.preciosDe||''; state.dolar=c.dolar||0; state.dolarFecha=c.dolarFecha||''; render(); setEstado(); }catch(e){} }
+  if(cache){ try{ var c=JSON.parse(cache); completarSku(c.productos, c.accesorios); state.productos=corregirWeb(c.productos); state.accesorios=c.accesorios||[]; state.actualizado=c.actualizado; state.preciosDe=c.preciosDe||''; state.dolar=c.dolar||0; state.dolarFecha=c.dolarFecha||''; render(); setEstado(); }catch(e){} }
   cargar(false);
+}
+
+// ====== SKU ======
+// La planilla trae el SKU solo en parte de los pisos. Acá se completa el resto con
+// los códigos de la lista de precios mínimos (04-11). Si la planilla ya trae SKU,
+// gana la planilla. Los que tienen más de un código posible (p. ej. zócalos MDF,
+// que cambian según el largo) quedan sin SKU a propósito.
+var SKU_PRODUCTOS=[
+  {c:'flotante', n:/^morgan oak brown/i, s:'24651'},
+  {c:'flotante', n:/^morgan oak silver/i, s:'24650'},
+  {c:'flotante', n:/^morgan oak nature/i, s:'24647'},
+  {c:'flotante', t:/^krono original/i, n:/^solar oak/i, s:'24392'},
+  {c:'flotante', n:/^eiche halsa/i, s:'24758'},
+  {c:'flotante', n:/^barrow eiche dynamic/i, s:'18886'},
+  {c:'flotante', n:/^hayloft oak/i, s:'24410'},
+  {c:'flotante', t:/kronofix/i, n:/^wild oak/i, s:'20592'},
+  {c:'vinilico', n:/^snow white/i, s:'25304'},
+  {c:'vinilico', t:/traffic/i, n:/^nepa/i, s:'21685'},
+  {c:'vinilico', t:/traffic/i, n:/^asino/i, s:'21686'},
+  {c:'vinilico', t:/traffic/i, n:/^tulat/i, s:'21682'},
+  {c:'vinilico', t:/traffic/i, n:/^kalami/i, s:'21683'},
+  {c:'vinilico', t:/pino/i, n:/^baltico/i, s:'20314'},
+  {c:'revestimiento', t:/interior/i, n:/^habano y negro/i, s:'24999'},
+  {c:'revestimiento', t:/interior/i, n:/^negro mate/i, s:'25000'},
+  {c:'revestimiento', t:/interior/i, n:/^gris y negro/i, s:'25001'},
+  {c:'revestimiento', t:/interior/i, n:/^corteza y negro/i, s:'25002'},
+  {c:'revestimiento', t:/interior/i, n:/^teca y negro/i, s:'25003'},
+  {c:'revestimiento', t:/interior/i, n:/^roble miel y negro/i, s:'25004'},
+  {c:'revestimiento', t:/interior/i, n:/^nogal y negro/i, s:'25005'},
+  {c:'revestimiento', t:/interior/i, n:/^lapacho/i, s:'25006'},
+  {c:'revestimiento', t:/interior/i, n:/^blanco perla/i, s:'23520'},
+  {c:'revestimiento', t:/interior/i, n:/^gris onix/i, s:'23521'},
+  {c:'revestimiento', t:/interior/i, n:/^incienso/i, s:'23522'},
+  {c:'revestimiento', t:/interior/i, n:/^roble$/i, s:'23523'},
+  {c:'revestimiento', t:/interior/i, n:/^nova/i, s:'25260'},
+  {c:'revestimiento', t:/interior/i, n:/^terra/i, s:'25261'},
+  {c:'revestimiento', t:/interior/i, n:/^travia/i, s:'25262'},
+  {c:'revestimiento', t:/interior/i, n:/^soria/i, s:'25263'},
+  {c:'revestimiento', t:/interior/i, n:/^lunar/i, s:'25264'},
+  {c:'revestimiento', t:/interior/i, n:/^magno/i, s:'25265'},
+  {c:'revestimiento', t:/interior/i, n:/^aura/i, s:'25266'},
+  {c:'revestimiento', t:/interior/i, n:/^zenit/i, s:'25267'},
+  {c:'revestimiento', t:/interior/i, n:/^bosco/i, s:'25268'},
+  {c:'revestimiento', t:/interior/i, n:/^alto/i, s:'25269'},
+  {c:'revestimiento', t:/acustico/i, n:/^black walnut/i, s:'24931'},
+  {c:'revestimiento', t:/acustico/i, n:/^silver oak/i, s:'24932'},
+  {c:'revestimiento', t:/acustico/i, n:/^white oak/i, s:'24930'},
+  {c:'revestimiento', t:/acustico/i, n:/^blonde oak/i, s:'25016'},
+  {c:'revestimiento', t:/acustico/i, n:/^sunset oak/i, s:'25015'},
+  {c:'revestimiento', t:/slimwood/i, n:/^duna$/i, s:'25363'},
+  {c:'revestimiento', t:/slimwood/i, n:/^senda$/i, s:'25364'},
+  {c:'revestimiento', t:/slimwood/i, n:/^duna.*acanalado/i, s:'25373'},
+  {c:'revestimiento', t:/slimwood/i, n:/^senda.*acanalado/i, s:'25372'},
+  {c:'revestimiento', t:/siding/i, n:/tabaco/i, s:'22620'},
+  {c:'revestimiento', t:/siding/i, n:/roble/i, s:'22867'},
+  {c:'revestimiento', t:/siding/i, n:/gris ceniza/i, s:'22869'},
+  {c:'revestimiento', t:/slimstone/i, n:/^nero gold/i, s:'24952'},
+  {c:'revestimiento', t:/slimstone/i, n:/^storm gray/i, s:'24953'},
+  {c:'revestimiento', t:/slimstone/i, n:/^carrara ice/i, s:'24954'},
+  {c:'revestimiento', t:/slimstone/i, n:/^cloud stone/i, s:'24955'},
+  {c:'revestimiento', t:/slimstone/i, n:/^crema marfil/i, s:'25312'},
+  {c:'revestimiento', t:/slimstone/i, n:/^travertino light/i, s:'25374'},
+  {c:'revestimiento', t:/slimstone/i, n:/^cemento alisado/i, s:'25375'},
+  {c:'revestimiento', t:/slimstone/i, n:/warm/i, s:'25376'},
+  {c:'revestimiento', t:/exterior/i, n:/^roble$/i, k:/color 1/i, s:'22545'},
+  {c:'revestimiento', t:/exterior/i, n:/^laos/i, s:'24168'},
+  {c:'revestimiento', t:/exterior/i, n:/^negro$/i, k:/kc13d/i, s:'24746'},
+  {c:'revestimiento', t:/exterior/i, n:/^maple/i, k:/kc08/i, s:'25384'},
+  {c:'revestimiento', t:/exterior/i, n:/^lapacho y negro/i, s:'24766'},
+  {c:'revestimiento', t:/exterior/i, n:/^cider/i, k:/kc06/i, s:'25488'},
+  {c:'revestimiento', t:/exterior/i, n:/^mysterious black/i, s:'25499'},
+  {c:'revestimiento', t:/exterior/i, n:/^dark brown/i, s:'25500'},
+  {c:'revestimiento', t:/exterior/i, n:/^shallow coffee/i, s:'25501'},
+  {c:'revestimiento', t:/exterior/i, n:/^vibrant yellow/i, s:'25520'},
+  {c:'revestimiento', t:/piedra fina/i, n:/^marmol artico/i, s:'80049'},
+  {c:'revestimiento', t:/piedra fina/i, n:/^marmol (verde )?selva/i, s:'80048'},
+  {c:'revestimiento', t:/piedra fina/i, n:/^trans?lucida/i, s:'80051'},
+  {c:'deck', t:/2\.90/i, n:/^roble gris/i, s:'22548'},
+  {c:'deck', t:/2\.90/i, n:/^roble clasico/i, s:'23023'},
+  {c:'deck', t:/2\.90/i, n:/^roble natural/i, s:'23581'},
+  {c:'deck', t:/2\.90/i, n:/^ipe/i, s:'19852'},
+  {c:'deck', t:/2\.90/i, n:/^teak/i, s:'19853'},
+  {c:'deck', t:/3\.66/i, n:/^classic teak/i, s:'25461'},
+  {c:'deck', t:/3\.66/i, n:/^classic light/i, s:'25463'},
+  {c:'deck', t:/3\.66/i, n:/^classic gr[ae]y/i, s:'25462'},
+  {c:'deck', t:/oferta/i, n:/^slim teak/i, s:'25497'},
+  {c:'deck', t:/oferta/i, n:/^slim shallow/i, s:'25498'},
+  {c:'deck', t:/2\.20/i, n:/^ambar/i, s:'22046'},
+  {c:'deck', n:/^grampas$/i, s:'18883'},
+  {c:'deck', n:/^clips com/i, s:'24164'},
+  {c:'deck', t:/baldosa/i, n:/^t-4$/i, s:'22318'},
+  {c:'deck', t:/baldosa/i, n:/^t-1$/i, s:'24152'},
+  {c:'deck', t:/baldosa/i, n:/^t-602$/i, s:'24153'},
+  {c:'porcelanato', n:/^pulpis ltr/i, s:'24374'}
+];
+// accesorios: por id (tipo|tono)
+var SKU_ACCESORIOS={
+  "adhesivos|de memoria kekol k650 x4kg": '80018',
+  "adhesivos|de memoria kekol k650 x20kg": '80032',
+  "adhesivos|kekol k-645 x 10kgs": '80029',
+  "adhesivos|kekol k-645 x 25kgs": '80028',
+  "adhesivos|kpu 50 flex": '80045',
+  "adhesivos · limpieza y mantenimiento|careremover 1l": '25615',
+  "adhesivos · limpieza y mantenimiento|cleaner 1l": '25612',
+  "adhesivos · limpieza y mantenimiento|laminatecleaner 1l": '25613',
+  "adhesivos · limpieza y mantenimiento|refresh 1l": '25614',
+  "adhesivos · limpieza y mantenimiento|wpc refresh 1l": '25611',
+  "adhesivos · siliconas|kekol kpu 40 blanco": '80044',
+  "fado 2da generacion · 4ta caña (pvc)|nº 31": '20689',
+  "fado 2da generacion · 4ta caña (pvc)|nº 61": '20690',
+  "fado 2da generacion · 4ta caña (pvc)|nº 70": '20692',
+  "fado 2da generacion · 4ta caña (pvc)|nº 98": '20691',
+  "fado 2da generacion · 4ta caña (pvc)|nº w1": '20693',
+  "fado 2da generacion · 4ta caña (pvc)|sl 11/16": '22520',
+  "fado 2da generacion (pvc)|nº 08": '20680',
+  "fado 2da generacion (pvc)|nº 58": '20676',
+  "fado 2da generacion (pvc)|nº 80": '20683',
+  "fado 2da generacion (pvc)|nº 95": '20675',
+  "fado 2da generacion (pvc)|sl 71": '22516',
+  "fado 2da generacion (pvc)|sl 72": '22517',
+  "fado 2da generacion (pvc)|sl 101": '22518',
+  "fado 2da generacion (pvc)|sl 102": '22519',
+  "mantos|eva 1 mm": '22501',
+  "mantos|eva 1.5 mm": '19768',
+  "mantos|ixpe 1.5 mm": '19767',
+  "mantos|nylon 100 mcr": '6596',
+  "mantos|polipropileno": '24143',
+  "mantos|steico 5 mm": '17086',
+  "masas niveladoras|autonivelante x 20 kg": '80046',
+  "masas niveladoras|bicomponente x7kg": '80040',
+  "masas niveladoras|bicomponente x35kg": '80041',
+  "masas niveladoras|imprimacion 7 kg": '80043',
+  "masas niveladoras|imprimacion 10 kg": '80047',
+  "max w (pvc)|cuadrado": '22577',
+  "max w (pvc)|cuadrado n01 / 10cm": '24791',
+  "max w (pvc)|cuadrado negro": '24957',
+  "max w (pvc)|cuarta caña": '22579',
+  "max w (pvc)|curve n03 / 6cm": '24793',
+  "max w (pvc)|europeo": '22578',
+  "max w (pvc)|europeo negro": '24925',
+  "max w (pvc)|plus": '25293',
+  "max w (pvc)|premium": '22576',
+  "max w (pvc)|redondo n02 / 6cm": '24792',
+  "max w (pvc)|tapa zoc. n05 / 15cm": '24795',
+  "max w (pvc)|tapa zoc.liso n06 / 10cm": '24796',
+  "varillas · angulo 20/4|champagne 2.70 ml": '22574',
+  "varillas · angulo 20/4|plata 2.70 ml": '22575',
+  "varillas · angulo 24/24|blanco 2.70 ml": '24845',
+  "varillas · angulo 24/24|bronce 2.70 ml": '14762',
+  "varillas · angulo 24/24|champagne 2.70 ml": '14814',
+  "varillas · angulo 24/24|negro 2.70 ml": '24844',
+  "varillas · angulo 24/24|oro 2.70 ml": '14764',
+  "varillas · angulo 24/24|plata 2.70 ml": '14763',
+  "varillas · angulo 25/8|bronce 2.70 ml": '3704',
+  "varillas · angulo 25/8|champagne 2.70 ml": '8437',
+  "varillas · angulo 25/8|negro 2.70 ml": '24850',
+  "varillas · angulo 25/8|oro 2.70 ml": '3705',
+  "varillas · angulo 25/8|plata 2.70 ml": '3706',
+  "varillas · angulo 30/30|bronce 2.70 ml": '12177',
+  "varillas · angulo 30/30|champagne 2.70 ml": '12180',
+  "varillas · angulo 30/30|oro 2.70 ml": '12179',
+  "varillas · angulo 30/30|plata 2.70 ml": '12178',
+  "varillas · angulo revestimiento derecho|#1 negro mate": '24992',
+  "varillas · angulo revestimiento derecho|#2 gris y negro": '24993',
+  "varillas · angulo revestimiento derecho|#7 corteza y negro": '24994',
+  "varillas · angulo revestimiento derecho|#8 roble miel y negro": '24996',
+  "varillas · angulo revestimiento derecho|#9 nogal y negro": '24997',
+  "varillas · angulo revestimiento derecho|#10 teca y negro": '24995',
+  "varillas · angulo revestimiento derecho|#11 habano y negro": '24991',
+  "varillas · angulo revestimiento derecho|#12 lapacho": '24998',
+  "varillas · angulo revestimiento derecho|blanco perla": '25073',
+  "varillas · angulo revestimiento derecho|gris onix": '25072',
+  "varillas · angulo revestimiento derecho|incienso": '25071',
+  "varillas · angulo revestimiento derecho|roble miel y negro": '25070',
+  "varillas · angulo revestimiento izquierdo|#1 negro mate": '24984',
+  "varillas · angulo revestimiento izquierdo|#2 gris y negro": '24985',
+  "varillas · angulo revestimiento izquierdo|#7 corteza y negro": '24986',
+  "varillas · angulo revestimiento izquierdo|#8 roble miel y negro": '24988',
+  "varillas · angulo revestimiento izquierdo|#9 nogal y negro": '24989',
+  "varillas · angulo revestimiento izquierdo|#10 teca y negro": '24987',
+  "varillas · angulo revestimiento izquierdo|#11 habano y negro": '24983',
+  "varillas · angulo revestimiento izquierdo|#12 lapacho": '24990',
+  "varillas · angulo revestimiento izquierdo|blanco perla": '25067',
+  "varillas · angulo revestimiento izquierdo|gris onix": '25068',
+  "varillas · angulo revestimiento izquierdo|incienso": '25066',
+  "varillas · angulo revestimiento izquierdo|roble miel y negro": '25069',
+  "varillas · angulos revestimiento exterior|laos (6x6 kc85)": '24170',
+  "varillas · angulos revestimiento exterior|mysterious black (25502 · 5x5)": '25502',
+  "varillas · angulos revestimiento exterior|shallow coffee (25504 · 5x5)": '25504',
+  "varillas · angulos revestimiento exterior|vibrant yellow (25523 · 5x5)": '25523',
+  "varillas · desnivel|blanco 2.70 ml": '24847',
+  "varillas · desnivel|bronce 0.90 ml": '3678',
+  "varillas · desnivel|bronce 2.70 ml": '3681',
+  "varillas · desnivel|champagne 0.90 ml": '9346',
+  "varillas · desnivel|champagne 2.70 ml": '9347',
+  "varillas · desnivel|negro 2.70 ml": '24846',
+  "varillas · desnivel|oro 0.90 ml": '3679',
+  "varillas · desnivel|oro 2.70 ml": '3682',
+  "varillas · desnivel|plata 0.90 ml": '3680',
+  "varillas · desnivel|plata 2.70 ml": '3683',
+  "varillas · mini nivelador|bronce 0.90 ml": '19553',
+  "varillas · mini nivelador|bronce 2.70 ml": '18996',
+  "varillas · mini nivelador|champagne 0.90 ml": '19554',
+  "varillas · mini nivelador|champagne 2.70 ml": '18998',
+  "varillas · mini nivelador|plata 0.90 ml": '19552',
+  "varillas · mini nivelador|plata 2.70 ml": '18999',
+  "varillas · mini transicion liviano|bronce 0.90 ml": '19583',
+  "varillas · mini transicion liviano|bronce 2.70 ml": '18995',
+  "varillas · mini transicion liviano|champagne 0.90 ml": '19586',
+  "varillas · mini transicion liviano|champagne 2.70 ml": '18994',
+  "varillas · mini transicion liviano|plata 0.90 ml": '19585',
+  "varillas · mini transicion liviano|plata 2.70 ml": '18992',
+  "varillas · nivelador liviano|blanco 2.70 ml": '24843',
+  "varillas · nivelador liviano|bronce 0.90 ml": '3716',
+  "varillas · nivelador liviano|bronce 2.70 ml": '3719',
+  "varillas · nivelador liviano|champagne 0.90 ml": '9345',
+  "varillas · nivelador liviano|champagne 2.70 ml": '8435',
+  "varillas · nivelador liviano|negro 2.70 ml": '24842',
+  "varillas · nivelador liviano|oro 0.90 ml": '3717',
+  "varillas · nivelador liviano|oro 2.70 ml": '3720',
+  "varillas · nivelador liviano|plata 0.90 ml": '3718',
+  "varillas · nivelador liviano|plata 2.70 ml": '3721',
+  "varillas · tapajunta|blanco 2.70 ml": '24849',
+  "varillas · tapajunta|bronce 0.90 ml": '3690',
+  "varillas · tapajunta|bronce 2.70 ml": '3696',
+  "varillas · tapajunta|champagne 0.90 ml": '9344',
+  "varillas · tapajunta|champagne 2.70 ml": '8214',
+  "varillas · tapajunta|plata 0.90 ml": '3692',
+  "varillas · tapajunta|plata 2.70 ml": '3698',
+  "varillas · transicion liviano|bronce 0.90 ml": '3722',
+  "varillas · transicion liviano|bronce 2.70 ml": '3725',
+  "varillas · transicion liviano|champagne 0.90 ml": '3838',
+  "varillas · transicion liviano|oro 0.90 ml": '3723',
+  "varillas · transicion liviano|oro 2.70 ml": '3726',
+  "varillas · transicion liviano|plata 0.90 ml": '3724',
+  "varillas · transicion liviano|plata 2.70 ml": '3727',
+  "zocalos de 1ra generacion (pvc)|nº 19 ontario oak": '19580',
+  "zocalos de 1ra generacion (pvc)|nº 30 davos oak": '19576',
+  "zocalos de 1ra generacion (pvc)|nº 32 nebraska oak": '19578',
+  "zocalos de 1ra generacion (pvc)|nº 0610": '19572'
+};
+// SKU mal tipeados en la planilla
+var SKU_CORREGIDOS={'14618':'24618'};   // vinílico 1809
+
+function completarSku(productos, accesorios){
+  (productos||[]).forEach(function(p){
+    if(SKU_CORREGIDOS[p.sku]) p.sku=SKU_CORREGIDOS[p.sku];
+    if(p.sku) return;
+    // en porcelanatos la planilla pone el SKU en la columna del código
+    if(p.categoria==='porcelanato' && /^\d{5}$/.test(p.codigo||'')){ p.sku=p.codigo; p.codigo=''; return; }
+    for(var i=0;i<SKU_PRODUCTOS.length;i++){
+      var x=SKU_PRODUCTOS[i];
+      if(x.c===p.categoria && (!x.t||x.t.test(p.tipo||'')) && x.n.test(String(p.nombre||'').trim()) && (!x.k||x.k.test(p.codigo||''))){ p.sku=x.s; return; }
+    }
+  });
+  (accesorios||[]).forEach(function(a){
+    if(!a.sku && SKU_ACCESORIOS[a.id]) a.sku=SKU_ACCESORIOS[a.id];
+    // el Apps Script renombra el ángulo "ROBLE" como "Roble Miel y Negro" (ese es el #8)
+    if(/ANGULO REVESTIMIENTO (DERECHO|IZQUIERDO)/.test(a.tipo||'') && a.tono==='Roble Miel y Negro') a.tono='Roble';
+  });
 }
 
 // ====== CORRECCIÓN DE LINKS Y FOTOS DE LA WEB ======
@@ -601,7 +861,7 @@ function cargar(force){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(!d.ok) throw new Error(d.error||'error');
-      state.productos=corregirWeb(d.productos); state.accesorios=d.accesorios||[]; state.actualizado=d.actualizado;
+      completarSku(d.productos, d.accesorios); state.productos=corregirWeb(d.productos); state.accesorios=d.accesorios||[]; state.actualizado=d.actualizado;
       state.uso=d.uso||null; state.preciosDe=d.preciosDe||''; state.dolar=d.dolar||0; state.dolarFecha=d.dolarFecha||'';
       localStorage.setItem('stock_cache', JSON.stringify({productos:d.productos, accesorios:d.accesorios||[], actualizado:d.actualizado, preciosDe:state.preciosDe, dolar:state.dolar, dolarFecha:state.dolarFecha}));
       render(); setEstado(); pintarUso();
@@ -889,7 +1149,7 @@ function cardAccesorio(a){
   +   ph
   +   '<div class="body">'
   +     '<p class="nombre">'+esc(a.tono)+'</p>'
-  +     '<p class="sub">'+esc(a.tipo)+'</p>'
+  +     '<p class="sub">'+esc([a.tipo,a.sku?('SKU '+a.sku):''].filter(Boolean).join(' · '))+'</p>'
   +     '<div class="stock">'
   +       '<span class="pill cajas">'+accStock(a)+'</span>'
   +       (a.stock<=3?'<span class="estado-stock s-bajo">Últimas '+a.stock+'</span>':'')
@@ -1078,6 +1338,7 @@ function copiarFoto(btn){
 function waAccMsg(a){
   var l=[];
   l.push('*'+a.tono+'* — '+a.tipo);
+  if(a.sku) l.push('SKU: '+a.sku);
   l.push('Disponible: '+accStock(a));
   if(a.link) l.push(a.link);
   l.push('Stock Córdoba');
