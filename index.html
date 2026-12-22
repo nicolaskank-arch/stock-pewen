@@ -553,7 +553,26 @@ var CORRECCIONES=[
 // corrección cargada, es preferible sin link antes que mandarle otro producto al cliente.
 var LINK_AJENO=/\/producto\/[^\/]*(angulo|capuchon|homogeneos|heterogeneos)/i;
 
+// Productos sin ninguna foto propia que sí la tienen en el catálogo público de
+// Maxipiso. La clave es el SKU (mismo código en los dos lados) y el valor, cuántas
+// fotos hay. Se usan solo si no hay otra; no se agrega link, para no mandar al
+// cliente a la web de Maxipiso.
+var MAXIPISO_IMG='https://res.cloudinary.com/dnaom2evd/image/upload/';
+var FOTOS_MAXIPISO={'24933':2, '25341':2};   // Edge, Manara
+
+function fotosMaxipiso(p){
+  var n=FOTOS_MAXIPISO[p.sku]||0;
+  if(!n || (p.fotos&&p.fotos.length) || p.foto) return;
+  p.fotos=[];
+  for(var i=1;i<=n;i++){
+    var a='maxipiso/productos/'+p.sku+'-'+i+'.jpg';
+    p.fotos.push({u:MAXIPISO_IMG+'w_1200/'+a, d:MAXIPISO_IMG+'fl_attachment/'+a, c:MAXIPISO_IMG+'w_1200/'+a, o:'maxipiso', n:''});
+  }
+  p.foto=p.fotos[0].u;
+}
+
 function corregirWeb(lista){
+  (lista||[]).forEach(fotosMaxipiso);
   (lista||[]).forEach(function(p){
     var r=null, nom=String(p.nombre||'').trim();
     for(var i=0;i<CORRECCIONES.length && !r;i++){
@@ -963,7 +982,7 @@ function pintarCarrete(){
 function actualizarVisor(){
   var f=_verFotos[_verPos]; if(!f) return;
   document.getElementById('visorCont').textContent=(_verPos+1)+' / '+_verFotos.length;
-  document.getElementById('visorPie').textContent = f.o==='drive' ? (f.n||'Drive') : f.o==='equipo' ? 'Foto del equipo' : 'pewenpisos.com.ar';
+  document.getElementById('visorPie').textContent = f.o==='drive' ? (f.n||'Drive') : f.o==='equipo' ? 'Foto del equipo' : f.o==='maxipiso' ? 'Catálogo Maxipiso' : 'pewenpisos.com.ar';
   document.getElementById('visorDesc').setAttribute('href', f.d);
   document.getElementById('visorPrev').disabled = _verPos===0;
   document.getElementById('visorNext').disabled = _verPos===_verFotos.length-1;
