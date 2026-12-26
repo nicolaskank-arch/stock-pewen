@@ -1,0 +1,27 @@
+name: Cartel del dashboard
+on:
+  schedule:
+    - cron: "7 3 * * *"
+    - cron: "37 5 * * *"
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: cartel
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cartel
+      - run: pip install --quiet pillow || pip install --quiet --break-system-packages pillow
+      - run: python3 armar.py
+      - run: |
+          if [ -n "$(git status --porcelain cartel.png)" ]; then
+            git config user.name "cartel-bot"
+            git config user.email "cartel-bot@users.noreply.github.com"
+            git add cartel.png
+            git commit -m "Actualiza cartel vigente"
+            git push
+          fi
