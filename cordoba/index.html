@@ -60,6 +60,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 .x:hover::after{background-color:#EE5430}
 .sinp .zona{display:none}
 @media(max-width:600px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.zoom{display:inline-flex;align-items:center;gap:6px;font-weight:600}.zoom button{width:44px;height:44px;padding:0;font:700 22px/1 "Hanken Grotesk",sans-serif;background:#1A1A1A;color:#fff;border-radius:4px}
 .tipo-h{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;margin:12px 0 0;font:600 19px/1.2 Oswald,sans-serif}.tipo-h .lnk{height:auto;font-size:15px;color:light-dark(#753748,#FBB748)}
 </style>
 </head>
@@ -76,7 +77,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 </div></header>
 <section class="elegir"><h2>Elegí qué mandar</h2><div id="lineas"></div>
 <div class="filtros"><label>Espesor <select id="esp"></select></label><label><input type="checkbox" id="top">Solo los imbatibles</label>
-<button class="lnk" id="todas" type="button">Marcar todas</button><button class="lnk" id="ninguna" type="button">Desmarcar todas</button><button class="lnk" id="volver" type="button" hidden></button></div>
+<button class="lnk" id="todas" type="button">Marcar todas</button><button class="lnk" id="ninguna" type="button">Desmarcar todas</button><button class="lnk" id="volver" type="button" hidden></button><span class="zoom">Tamaño de las hojas <button type="button" id="zmenos" aria-label="Hojas más chicas">−</button><button type="button" id="zmas" aria-label="Hojas más grandes">+</button></span></div>
 <p id="ayuda" role="status"></p></section>
 <main class="hojas" id="hojas"></main>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -284,6 +285,13 @@ $('pdf').addEventListener('click',async()=>{
   }finally{listo();modos.forEach(x=>x.disabled=false)}
 });
 }
+</script>
+<script>
+/* Lupa para armar: agranda o achica las hojas en pantalla (el PDF sale igual) */
+{const Z=[150,190,230,300,400,560],h=document.querySelector('.hojas');let i=+(localStorage.getItem('hojas-zoom')??(innerWidth<600?0:2));
+const esc=()=>document.querySelectorAll('.papel').forEach(m=>m.clientWidth&&(m.firstElementChild.style.transform='scale('+m.clientWidth/794+')'));
+const set=()=>{i=Math.max(0,Math.min(Z.length-1,i));h.style.gridTemplateColumns=`repeat(auto-fill,minmax(min(100%,${Z[i]}px),1fr))`;try{localStorage.setItem('hojas-zoom',i)}catch{}esc();document.getElementById('zmenos').disabled=!i;document.getElementById('zmas').disabled=i==Z.length-1};
+document.getElementById('zmenos').onclick=()=>{i--;set()};document.getElementById('zmas').onclick=()=>{i++;set()};set()}
 </script>
 </body>
 </html>
