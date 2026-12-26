@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrega inmediata Córdoba: flotantes</title>
+<style>
+/* Barra negra Pewen, panel para elegir líneas y abajo las hojas A4 tal como salen en el PDF */
+@font-face{font-family:Anton;font-weight:400;src:url(fonts/anton-400.ttf)}
+@font-face{font-family:Oswald;font-weight:500;src:url(fonts/oswald-500.ttf)}
+@font-face{font-family:Oswald;font-weight:600;src:url(fonts/oswald-600.ttf)}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;src:url(fonts/hanken-400.ttf)}
+@font-face{font-family:"Hanken Grotesk";font-weight:500;src:url(fonts/hanken-500.ttf)}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;src:url(fonts/hanken-600.ttf)}
+@font-face{font-family:"Hanken Grotesk";font-weight:700;src:url(fonts/hanken-700.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#dededc,#0f0f0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);font:16px/1.5 "Hanken Grotesk",Arial,sans-serif}
+.barra{position:sticky;top:0;z-index:5;background:#1A1A1A;color:#fff;padding:14px 20px;box-shadow:0 1px 0 #0006}
+.fila{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.barra h1{margin:0;font:600 22px/1.2 Oswald,sans-serif;flex:1 1 220px}
+.dolar{display:flex;align-items:center;gap:8px;font-weight:600}
+.dolar input{width:104px;height:44px;border:1px solid #6B6B69;border-radius:4px;background:#2B2B2A;color:#fff;font:700 18px "Hanken Grotesk",sans-serif;padding:0 10px}
+button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hanken Grotesk",sans-serif;cursor:pointer}
+#pdf{background:#FBB748;color:#1A1A1A}#pdf:hover{background:#E4A235}#pdf:disabled{opacity:.6;cursor:default}
+.lnk{background:none;color:#FBB748;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #80ADDA;outline-offset:2px}
+#nota{flex:1 1 100%;font-size:14px;color:#D4D4D2;min-height:21px}
+.lnk[hidden]{display:none}#nota a{color:#FBB748}#nota.mal{color:#FBB748;font-weight:600}
+.hojas{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px}
+.papel{position:relative;overflow:hidden;aspect-ratio:794/1123;background:#fff;box-shadow:0 2px 12px #0003}
+.hoja{position:absolute;left:0;top:0;width:794px;height:1123px;transform-origin:0 0;font-variant-ligatures:none;color-scheme:light;line-height:normal}
+.hoja a{color:#1A1A1A}
+.sin,.sinp .con{display:none}.sinp span.sin{display:inline}.sinp h1.sin{display:block}
+.modo{display:flex;border:1px solid #6B6B69;border-radius:4px;padding:0;margin:0}.modo label{position:relative;display:flex;align-items:center;height:42px;padding:0 14px;font-weight:600;cursor:pointer}.modo input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.modo label:has(:checked){background:#fff;color:#1A1A1A}.modo label:has(:focus-visible){outline:3px solid #80ADDA;outline-offset:2px}
+.sinp .dolar,.sinp .barra .lnk{display:none}
+.t{border-collapse:separate;border-spacing:0}
+@media(max-width:600px){.barra{padding:12px 16px}.barra h1{font-size:19px;flex-basis:100%}#pdf{flex:1;padding:0 10px}.modo label{padding:0 9px;font-size:14px}.fila{gap:10px 12px}#nota a{white-space:nowrap}.hojas{padding:16px 16px 48px;gap:16px}}
+.largo,.todo .corto{display:none}.todo .largo{display:block}
+.va{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:light-dark(#1A1A1A,#fff);font-weight:600;font-size:15px;cursor:pointer}.va input{width:20px;height:20px;margin:0;accent-color:#753748}
+.marco:has(.va input:not(:checked)) .hoja{opacity:.25}
+
+.elegir{max-width:1240px;margin:0 auto;padding:20px 20px 0;color:light-dark(#1A1A1A,#fff)}
+.elegir h2{margin:0 0 10px;font:600 20px/1.2 Oswald,sans-serif}
+#lineas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:8px}
+#lineas label{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;background:light-dark(#fff,#1f1f1f);border-radius:4px;cursor:pointer;line-height:1.25}
+#lineas label:has(:checked){background:#FBB748;color:#1A1A1A}#lineas label:has(:focus-visible){outline:3px solid #80ADDA;outline-offset:2px}
+#lineas label.nada{opacity:.45}#lineas input{width:20px;height:20px;flex:none;margin:0;accent-color:#1A1A1A}
+#lineas b{display:block}#lineas small{font-size:14px}
+.filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}
+.filtros select{height:44px;font:600 16px "Hanken Grotesk",sans-serif;padding:0 10px;border:1px solid #6B6B69;border-radius:4px;background:light-dark(#fff,#1f1f1f);color:inherit}
+.filtros label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}.filtros input{width:20px;height:20px;margin:0;accent-color:#753748}
+.filtros .lnk{color:light-dark(#753748,#FBB748)}
+#ayuda{margin:6px 0 0;font-size:15px}
+.x{position:absolute;inset:0;height:auto;width:100%;background:none;padding:0;border-radius:0}
+.x::after{content:"";position:absolute;right:8px;top:8px;width:52px;height:52px;border-radius:50%;background:#1A1A1Acc linear-gradient(#fff,#fff) center/24px 4px no-repeat}
+.x:hover::after{background-color:#EE5430}
+.sinp .zona{display:none}
+</style>
+</head>
+<body>
+<header class="barra"><div class="fila">
+<h1>Flotantes: entrega inmediata Córdoba</h1>
+<fieldset class="modo" aria-label="Cantidad de pisos"><label><input type="radio" name="largo" id="lcorto">6 por línea</label><label><input type="radio" name="largo" id="ltodo" checked>Todos</label></fieldset>
+<fieldset class="modo" aria-label="Stock" hidden><label><input type="radio" name="stock" id="stodo">Todo el stock</label><label><input type="radio" name="stock" id="scba" checked>Entrega inmediata Córdoba</label></fieldset>
+<fieldset class="modo" aria-label="Precios"><label><input type="radio" name="modo" id="mcon" checked>Con precios</label><label><input type="radio" name="modo" id="msin">Sin precios</label></fieldset>
+<fieldset class="modo zona" aria-label="Zona"><label><input type="radio" name="zona" id="zcba" checked>Córdoba</label><label><input type="radio" name="zona" id="zcaba">CABA</label></fieldset>
+<label class="dolar" for="dolar">Dólar $ <input id="dolar" inputmode="decimal" autocomplete="off"></label>
+<button id="guardar" class="lnk" type="button" hidden>Guardar como dólar del día</button>
+<button id="hoy" class="lnk" type="button" hidden>Volver al del Banco Nación</button>
+<button id="pdf" type="button">Armar PDF</button>
+<div id="nota" role="status">Cargando el dólar del día…</div>
+</div></header>
+<section class="elegir"><h2>Elegí las líneas</h2><div id="lineas"></div>
+<div class="filtros"><label>Espesor <select id="esp"></select></label><label><input type="checkbox" id="agua">Solo Orca, Corepel y Water Resistant</label><label><input type="checkbox" id="top">Solo los imbatibles</label>
+<button class="lnk" id="todas" type="button">Marcar todas</button><button class="lnk" id="ninguna" type="button">Desmarcar todas</button><button class="lnk" id="volver" type="button" hidden></button></div>
+<p id="ayuda" role="status"></p></section>
+<main class="hojas" id="hojas"></main>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script>
+{
+const D=[
+{"c": "23555 y 23570", "n": "Pesaro Zement D4739", "g": "esp", "l": "", "e": "8 mm", "m": "13,3 x 66,5 cm", "k": 1.24, "p": 12.4146, "s": 17152, "f": "23555.jpg", "ac": 4},
+{"c": "23573", "n": "Play D6407", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 12.4146, "s": 6469, "f": "23573.jpg", "ac": 4},
+{"c": "23565", "n": "Cersai VB808", "g": "esp", "l": "", "e": "8 mm", "m": "13,3 x 66,5 cm", "k": 1.24, "p": 12.4146, "s": 4755, "f": "23565.jpg", "ac": 4},
+{"c": "23575", "n": "Wild M8112", "g": "ofe", "l": "My Lodge", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 12.4146, "s": 1463, "f": "23575.jpg", "ac": 5},
+{"c": "23572", "n": "Smile D6406", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 12.4146, "s": 1390, "f": "23572.jpg", "ac": 4},
+{"c": "24776", "n": "Roble Trend Dark Grey D-3127", "g": "bar", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 16.8795, "s": 12513, "f": "24776.jpg", "ac": 3},
+{"c": "22308", "n": "Roble Century Brown D-4177", "g": "bar", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.39, "p": 16.8795, "s": 6276, "f": "22308.jpg"},
+{"c": "18188", "n": "Milenium Oak D-3530", "g": "bar", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 16.8795, "s": 1979, "f": "18188.jpg", "ac": 3},
+{"c": "18240", "n": "Pin Gris Antique D-8812", "g": "bar", "l": "Kronofix", "e": "7 mm", "m": "19,2 x 128 cm", "k": 2.47, "p": 16.8795, "s": 1889, "f": "18240.jpg", "ac": 3},
+{"c": "24775", "n": "Roble Canmore D-1418", "g": "bar", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.39, "p": 16.8795, "s": 1331, "f": "24775.jpg", "ac": 3},
+{"c": "23578", "n": "Ast Kiefer D4163", "g": "bar", "l": "Smart", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 16.8795, "s": 758, "f": "23578.jpg", "ac": 4},
+{"c": "24404", "n": "Smugglers Cove Oak K281", "g": "bar", "l": "", "e": "7 mm", "m": "19,2 x 128,5 cm", "k": 2.47, "p": 16.8795, "s": 348, "f": "24404.jpg", "ac": 4},
+{"c": "23757", "n": "Nevada Kiefer D4127", "g": "bar", "l": "Superior", "e": "7 mm", "m": "19,3 x 137,6 cm", "k": 2.39, "p": 16.8795, "s": 172, "f": "23757.jpg", "ac": 4},
+{"c": "18239", "n": "Sylt Fineline D-8494", "g": "bar", "l": "Kronofix", "e": "7 mm", "m": "19,2 x 128 cm", "k": 2.47, "p": 16.8795, "s": 158, "f": "18239.jpg", "ac": 3},
+{"c": "20662", "n": "Main Oak K056", "g": "bar", "l": "Kronofix", "e": "7 mm", "m": "19,2 x 128 cm", "k": 2.47, "p": 16.8795, "s": 105, "f": "20662.jpg", "ac": 3},
+{"c": "11683", "n": "Roble Mixto D-4173", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 17.9685, "s": 3687, "f": "11683.jpg"},
+{"c": "23760", "n": "Colour Oak MV855", "g": "ofe", "l": "My Cottage", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.029, "s": 447, "f": "23760.jpg", "ac": 4},
+{"c": "24777", "n": "Roble Trend Gris D-3126", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.0693, "s": 2366, "f": "24777.jpg", "ac": 4},
+{"c": "20517", "n": "Winter Eiche Natur D-5261", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 4664, "f": "20517.jpg", "ac": 4},
+{"c": "19022", "n": "Roble Century Brown D-4177", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 4659, "f": "19022.jpg", "ac": 4},
+{"c": "20519", "n": "Roble Trend D-3125", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 4534, "f": "20519.jpg"},
+{"c": "19373", "n": "Roble Trend Rot D-3203", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 3090, "f": "19373.jpg", "ac": 4},
+{"c": "18030", "n": "Roble Lujo Plata D-4155", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 2762, "f": "18030.jpg", "ac": 4},
+{"c": "22596", "n": "Roble Trend Blanco D-3201", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 1983, "f": "22596.jpg", "ac": 4},
+{"c": "20518", "n": "Century Oak Beige 4176", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 1535, "f": "20518.jpg"},
+{"c": "18181", "n": "Cloud Eiche D-3066", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 1437, "f": "18181.jpg", "ac": 4},
+{"c": "14168", "n": "Montana Larche D-3068", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 1345, "f": "14168.jpg", "ac": 4},
+{"c": "23551", "n": "Cloud Pine D4127", "g": "ofe", "l": "", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 896, "f": "23551.jpg", "ac": 4},
+{"c": "18057", "n": "Bough Pina D-4163", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 383, "f": "18057.jpg", "ac": 4},
+{"c": "18945", "n": "Kopfholz Natur D-4751", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 323, "f": "18945.jpg", "ac": 4},
+{"c": "17887", "n": "Stockholm Ash D-3007", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 307, "f": "17887.jpg", "ac": 4},
+{"c": "17776", "n": "Roble Dark Millenium D-3531", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 286, "f": "17776.jpg", "ac": 4},
+{"c": "19424", "n": "Blockwood D-3585", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 270, "f": "19424.jpg", "ac": 4},
+{"c": "24883", "n": "Credenza Oak K338", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 18.634, "s": 198, "f": "24883.jpg", "ac": 5},
+{"c": "20377", "n": "Milenium Oak D-3530", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 174, "f": "20377.jpg", "ac": 4},
+{"c": "24864", "n": "Sherwood Oak 5985", "g": "cas", "l": "Castello", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 18.634, "s": 164, "f": "20708.jpg"},
+{"c": "18247", "n": "Urban Legend D-8812", "g": "cas", "l": "Castello", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 18.634, "s": 124, "f": "18247.jpg"},
+{"c": "18043", "n": "Roble Flaxen D-4283", "g": "cas", "l": "Loft", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 18.634, "s": 115, "f": "18043.jpg"},
+{"c": "18916", "n": "Himalaya D-3079", "g": "ofe", "l": "", "e": "8 mm", "m": "32,6 x 130 cm", "k": 2.12, "p": 18.7036, "s": 489, "f": "18916.jpg", "ac": 4},
+{"c": "25257", "n": "Natural Eiken 4238", "g": "ofe", "l": "", "e": "8 mm", "m": "24,2 x 138 cm", "k": 2.67, "p": 19.0091, "s": 1105, "f": "25257.jpg"},
+{"c": "24880", "n": "Bavaria Sandstone", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 908, "f": "24880.jpg", "ac": 4},
+{"c": "24416", "n": "Reykjavik Oak PP4282", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 784, "f": "24416.jpg", "ac": 4},
+{"c": "24417", "n": "Cloud Yosemite Oak K466", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 739, "f": "24417.jpg", "ac": 4},
+{"c": "24672", "n": "Eiche Weib Geolt 5552", "g": "ofe", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 1.73, "p": 19.0091, "s": 648, "f": "24672.jpg", "ac": 4},
+{"c": "24410", "n": "Hayloft Oak K337", "g": "ofe", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 19.0091, "s": 643, "f": "24410.jpg", "ac": 4},
+{"c": "24724", "n": "Eggshell Oak K269", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 619, "f": "24724.jpg", "ac": 4},
+{"c": "24380", "n": "Amerigo D80732", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.14, "p": 19.0091, "s": 547, "f": "24380.jpg"},
+{"c": "24720", "n": "St. Moritz Oak 88461", "g": "ofe", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 19.0091, "s": 410, "f": "24720.jpg", "ac": 4},
+{"c": "24680", "n": "Oak Natural Plank 6096", "g": "ofe", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 375, "f": "24680.jpg", "ac": 4},
+{"c": "24745", "n": "Light Beige 330", "g": "ofe", "l": "", "e": "8 mm", "m": "24,2 x 128,5 cm", "k": 2.49, "p": 19.0091, "s": 341, "f": "24745.jpg"},
+{"c": "23804", "n": "Bracken Oak", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 19.0091, "s": 261, "f": "23804.jpg", "ac": 4},
+{"c": "19029", "n": "Rivendale Ash K-034", "g": "cas", "l": "Modern", "e": "8 mm", "m": "12,3 x 128 cm", "k": 1.9, "p": 19.0091, "s": 229, "f": "19029.jpg"},
+{"c": "24408", "n": "Elegant Oak 8521", "g": "ofe", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 19.0091, "s": 173, "f": "24408.jpg", "ac": 4},
+{"c": "18941", "n": "Nevada Kiefer D-4127", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 19.7654, "s": 6289, "f": "18941.jpg"},
+{"c": "18886", "n": "Barrow Eiche D-4781", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 19.7654, "s": 4562, "f": "18886.jpg"},
+{"c": "17927", "n": "Roble Achat D-2304", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 19.7654, "s": 3620, "f": "17927.jpg"},
+{"c": "18943", "n": "Roble Cutter D-2450", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 19.7654, "s": 1776, "f": "18943.jpg", "ac": 4},
+{"c": "19340", "n": "Rusty Barnwood K061", "g": "cas", "l": "Super Natural Classic", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 20.4187, "s": 226, "f": "19340.jpg", "ac": 4},
+{"c": "20522", "n": "Roble Trend Brown D-3128", "g": "exq", "l": "Superior", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 20.8725, "s": 11552, "f": "20522.jpg", "ac": 4},
+{"c": "20222", "n": "Roble Trend Grey D-3126", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 20.9088, "s": 72, "f": "20222.jpg", "ac": 4},
+{"c": "23951", "n": "Gold Volcano Oak K462", "g": "cas", "l": "Castello", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 22.0523, "s": 688, "f": "23951.jpg", "ac": 4},
+{"c": "10014", "n": "Cerezo Brasil D-8459", "g": "cas", "l": "Castello", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 22.2156, "s": 441, "f": "10014.jpg", "ac": 4},
+{"c": "11688", "n": "Fresno Polar D-2989", "g": "exq", "l": "Exquisit", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.2199, "s": 3393, "f": "11688.jpg", "ac": 4},
+{"c": "21904", "n": "Roble Sutter D-742", "g": "exq", "l": "Superior", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.2199, "s": 2732, "f": "21904.jpg", "ac": 4},
+{"c": "11687", "n": "Roble Stirling Pure D-3071", "g": "exq", "l": "Exquisit", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.2199, "s": 2068, "f": "11687.jpg", "ac": 4},
+{"c": "19377", "n": "Waveless Oak White D-2873", "g": "exq", "l": "Exquisit", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.2199, "s": 1863, "f": "19377.jpg", "ac": 4},
+{"c": "19021", "n": "Pino Ponderosa D-8215", "g": "cas", "l": "Modern", "e": "8 mm", "m": "12,3 x 128 cm", "k": 1.9, "p": 23.2199, "s": 1622, "f": "19021.jpg", "ac": 4},
+{"c": "22567", "n": "Roble Century Beige D-4176", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,2 x 138 cm", "k": 2.13, "p": 23.2199, "s": 1465, "f": "22567.jpg", "ac": 4},
+{"c": "20708", "n": "Sherwood Oak 5985", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 1349, "f": "20708.jpg", "ac": 4},
+{"c": "17006", "n": "Grivola D-4780", "g": "exq", "l": "Exquisit Ancho", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 831, "f": "17006.jpg"},
+{"c": "18946", "n": "Roble Gala Weib D-4787", "g": "exq", "l": "Exquisit Ancho", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 577, "f": "18946.jpg"},
+{"c": "5622", "n": "Pine Aged D-8610", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 483, "f": "5622.jpg", "ac": 4},
+{"c": "19319", "n": "Desert Oak 8199", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 461, "f": "19319.jpg", "ac": 4},
+{"c": "19329", "n": "Street Level K070", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 419, "f": "19329.jpg", "ac": 4},
+{"c": "15976", "n": "Roble Harbour Grey D-3572", "g": "exq", "l": "Exquisit Ancho", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 302, "f": "15976.jpg", "ac": 4},
+{"c": "19320", "n": "San Diego Oak 8096", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 219, "f": "19320.jpg", "ac": 4},
+{"c": "15668", "n": "Roble Major Gris D-3010", "g": "exq", "l": "Exquisit Ancho", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 189, "f": "15668.jpg", "ac": 4},
+{"c": "19325", "n": "Wolfsback Oak K268", "g": "cas", "l": "Super Natural Classic", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 153, "f": "19325.jpg", "ac": 4},
+{"c": "19338", "n": "Shire Oak 8633", "g": "cas", "l": "Super Natural Narrow", "e": "8 mm", "m": "12,3 x 129 cm", "k": 1.9, "p": 23.2199, "s": 138, "f": "19338.jpg", "ac": 4},
+{"c": "19330", "n": "Hightrail Pine K274", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 102, "f": "19330.jpg", "ac": 4},
+{"c": "19332", "n": "Sterling Asian Oak 5967", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 95, "f": "19332.jpg", "ac": 4},
+{"c": "17933", "n": "Roble Century Gris D-4175", "g": "exq", "l": "Superior", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 83, "f": "17933.jpg"},
+{"c": "14691", "n": "Roble Harbour D-3570", "g": "exq", "l": "Exquisit Ancho", "e": "8 mm", "m": "24,4 x 138 cm", "k": 2.7, "p": 23.2199, "s": 67, "f": "14691.jpg", "ac": 4},
+{"c": "19376", "n": "Oak White D-2951", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.39, "p": 23.5224, "s": 11517, "f": "19376.jpg", "ac": 3},
+{"c": "22597 y 23137", "n": "Ticino Walnut D-1440", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 137,6 cm", "k": 2.4, "p": 23.5224, "s": 9061, "f": "22597.jpg", "ac": 3},
+{"c": "22599", "n": "Roble Trend Rot D-3203", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 137,6 cm", "k": 2.4, "p": 23.5224, "s": 7028, "f": "22599.jpg", "ac": 3},
+{"c": "24774", "n": "Roble Trend Grey D-3126", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.39, "p": 23.5224, "s": 5310, "f": "24774.jpg"},
+{"c": "5263", "n": "Nogal Rojo D-725", "g": "std", "l": "Smart", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 23.5224, "s": 4718, "f": "5263.jpg", "ac": 3},
+{"c": "19856", "n": "Roble Trend Brown D-3128", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 23.5224, "s": 2524, "f": "20522.jpg"},
+{"c": "20806", "n": "Elegant Oak 8521", "g": "std", "l": "Kronofix", "e": "7 mm", "m": "19,2 x 128,5 cm", "k": 2.47, "p": 23.5224, "s": 899, "f": "20806.jpg", "ac": 3},
+{"c": "19003", "n": "Roble Flaxen D-4283", "g": "cas", "l": "Castello", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.6858, "s": 2530, "f": "19003.jpg", "ac": 4},
+{"c": "18942", "n": "Roble Hacienda Beige D-2957", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.6858, "s": 873, "f": "18942.jpg", "ac": 4},
+{"c": "25204", "n": "Moland Nexo EG K639", "g": "ofe", "l": "", "e": "10 mm", "m": "24,5 x 200,3 cm", "k": 2.45, "p": 23.9882, "s": 193, "f": "25204.jpg", "ac": 4},
+{"c": "24841", "n": "Arizona Eiche Grau M1022", "g": "wr", "l": "", "e": "10 mm", "m": "19,3 x 138 cm", "k": 1.6, "p": 24.2, "s": 585, "f": "24841.jpg", "w": 1},
+{"c": "19210", "n": "Chene Pierre D-5686", "g": "ofe", "l": "", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 24.9109, "s": 5694, "f": "19210.jpg", "ac": 4},
+{"c": "18316", "n": "Highland Eiche Schwarz ML-1015", "g": "ofe", "l": "", "e": "10 mm", "m": "24,4 x 185 cm", "k": 1.81, "p": 24.9109, "s": 57, "f": "18316.jpg"},
+{"c": "24393", "n": "Elemental Oak K064", "g": "ofe", "l": "", "e": "10 mm", "m": "19,2 x 200 cm", "k": 1.92, "p": 24.9563, "s": 1707, "f": "24393.jpg", "ac": 4},
+{"c": "18210", "n": "Roble Harbour Grey D-3572", "g": "rob", "l": "Robusto", "e": "12 mm", "m": "18,8 x 138 cm", "k": 1.3, "p": 26.0477, "s": 168, "f": "18210.jpg"},
+{"c": "24400", "n": "Antique Volcano Oak K461", "g": "ofe", "l": "", "e": "12 mm", "m": "19,2 x 128,5 cm", "k": 1.48, "p": 26.9527, "s": 797, "f": "24400.jpg", "ac": 5},
+{"c": "20376", "n": "Sommer Eiche D-3901", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 11127, "f": "20376.jpg"},
+{"c": "5412", "n": "Teca Borneo D-2986", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 5446, "f": "5412.jpg", "ac": 4},
+{"c": "14400", "n": "Roble Trend D-3125", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 5178, "f": "14400.jpg"},
+{"c": "14735", "n": "Malmo D-3584", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 3829, "f": "14735.jpg", "ac": 4},
+{"c": "14466", "n": "Haya Nobelle D-1424", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 2031, "f": "14466.jpg", "ac": 4},
+{"c": "23806", "n": "Orion", "g": "ofe", "l": "", "e": "10 mm", "m": "19,1 x 138 cm", "k": 1.59, "p": 27.6061, "s": 176, "f": "23806.jpg", "ac": 5, "b": "manta"},
+{"c": "18277", "n": "Nussbaum Palazzo D-4757", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 170, "f": "18277.jpg", "ac": 4},
+{"c": "18275", "n": "Red River VL-8156", "g": "ama", "l": "Vintage Long", "e": "10 mm", "m": "19,2 x 200 cm", "k": 1.92, "p": 28.7496, "s": 695, "f": "18275.jpg"},
+{"c": "19214", "n": "Red River D-8156", "g": "ama", "l": "Vintage Narrow", "e": "10 mm", "m": "12,3 x 128,5 cm", "k": 1.42, "p": 28.7496, "s": 569, "f": "19214.jpg"},
+{"c": "20805", "n": "Iceberg Oak K336", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 29.2396, "s": 246, "f": "20805.jpg", "ac": 4},
+{"c": "17271", "n": "Heritage Barnwood K-036", "g": "rob", "l": "Floordreams", "e": "12 mm", "m": "19,2 x 128 cm", "k": 1.48, "p": 29.4151, "s": 307, "f": "17271.jpg"},
+{"c": "17269", "n": "Weathered Barnwood K-037", "g": "rob", "l": "Floordreams", "e": "12 mm", "m": "19,2 x 128 cm", "k": 1.48, "p": 29.4151, "s": 195, "f": "17269.jpg"},
+{"c": "23554", "n": "Adak P1202", "g": "wr", "l": "Aqua Robusto", "e": "12 mm", "m": "19,1 x 138 cm", "k": 1.32, "p": 29.7297, "s": 2374, "f": "23554.jpg", "ac": 5, "w": 1},
+{"c": "24933", "n": "Edge", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 2410, "f": "24933.jpg", "ac": 4, "w": 1},
+{"c": "24934", "n": "Pulse", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 768, "f": "24934.jpg", "ac": 4, "w": 1},
+{"c": "25341", "n": "Manara", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 637, "f": "25341.jpg", "ac": 4, "w": 1},
+{"c": "25340", "n": "Acatia", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 553, "f": "25340.jpg", "ac": 4, "w": 1},
+{"c": "24695", "n": "Sundance Oak K326", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 30.1738, "s": 62, "f": "25083.jpg", "ac": 4, "w": 1},
+{"c": "25509", "n": "Blonde Oak 8575", "g": "wr", "l": "Cello", "e": "7 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 30.371, "s": 334, "f": "25509.jpg", "b": "manta", "w": 1},
+{"c": "25207", "n": "Ecru Cantal Oak K653", "g": "wr", "l": "", "e": "10 mm", "m": "12,6 x 128,8 cm", "k": 1.46, "p": 31.1454, "s": 473, "f": "25207.jpg", "w": 1},
+{"c": "16047", "n": "Roble Century Beige D-4176", "g": "ofe", "l": "", "e": "12 mm", "m": "11,3 x 138 cm", "k": 1.09, "p": 31.8533, "s": 200, "f": "16047.jpg"},
+{"c": "24414", "n": "Pine Rustic FB064", "g": "wr", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 32.6549, "s": 574, "f": "24414.jpg", "ac": 4, "w": 1},
+{"c": "25080", "n": "Gold Fiordaliso Oak K629", "g": "wr", "l": "River", "e": "7 mm", "m": "19,5 x 128,8 cm", "k": 2.51, "p": 32.7184, "s": 1639, "f": "25080.jpg", "ac": 4, "w": 1},
+{"c": "25079", "n": "Wheat Cornforth Oak K638", "g": "wr", "l": "River", "e": "7 mm", "m": "19,5 x 128,8 cm", "k": 2.51, "p": 32.7184, "s": 946, "f": "25079.jpg", "ac": 4, "w": 1},
+{"c": "24737", "n": "Eiche Vest", "g": "orc", "l": "Orca", "e": "6 mm", "m": "19,5 x 128,8 cm", "k": 2.76, "p": 32.7485, "s": 1368, "f": "24737.jpg", "ac": 5, "w": 1},
+{"c": "24758", "n": "Eiche Halsa", "g": "orc", "l": "Orca", "e": "6 mm", "m": "19,5 x 128,8 cm", "k": 2.76, "p": 32.7485, "s": 259, "f": "24758.jpg", "ac": 5, "w": 1},
+{"c": "24738", "n": "Eiche Molde", "g": "orc", "l": "Orca", "e": "6 mm", "m": "19,5 x 128,8 cm", "k": 2.76, "p": 32.7485, "s": 52, "f": "24738.jpg", "ac": 5, "w": 1},
+{"c": "14165", "n": "Roble Prestigue Claro D-4169", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 32.8021, "s": 1123, "f": "14165.jpg", "ac": 5},
+{"c": "14704", "n": "Abeto de Siberia D-2967", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 32.8021, "s": 945, "f": "14704.jpg", "ac": 5},
+{"c": "18180", "n": "Roble Harbour Grey D-3572", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,9 x 138 cm", "k": 1.3, "p": 32.8021, "s": 430, "f": "18180.jpg", "ac": 5},
+{"c": "19189", "n": "Roble Dezent D-3668", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 32.8021, "s": 345, "f": "19189.jpg", "ac": 5},
+{"c": "17002", "n": "Blues D-4769", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 32.8021, "s": 243, "f": "17002.jpg", "ac": 5},
+{"c": "25209", "n": "Wood Tegernsee Oak K663", "g": "orc", "l": "Orca", "e": "7 mm", "m": "24,5 x 200,3 cm", "k": 3.44, "p": 33.2826, "s": 3288, "f": "25209.jpg", "ac": 5, "b": "corcho", "w": 1},
+{"c": "25210", "n": "Blonde Montreux Oak K659", "g": "orc", "l": "Orca", "e": "7 mm", "m": "24,5 x 200,3 cm", "k": 3.44, "p": 33.2826, "s": 447, "f": "25210.jpg", "ac": 5, "b": "corcho", "w": 1},
+{"c": "19385", "n": "Rip Oak Weib D-3181", "g": "rob", "l": "Robusto", "e": "12 mm", "m": "18,8 x 137 cm", "k": 1.3, "p": 34.1401, "s": 568, "f": "19385.jpg", "ac": 5},
+{"c": "23766", "n": "Eiche Rustikal D4731", "g": "rob", "l": "Robusto", "e": "12 mm", "m": "18,8 x 137,5 cm", "k": 1.3, "p": 34.1401, "s": 174, "f": "23766.jpg", "ac": 5},
+{"c": "24742", "n": "Ethereal Oak K445", "g": "orc", "l": "Orca", "e": "7 mm", "m": "19,5 x 128,8 cm", "k": 2.51, "p": 35.8052, "s": 77, "f": "24742.jpg", "w": 1},
+{"c": "23559", "n": "Adak R1217", "g": "wr", "l": "Rooms", "e": "12 mm", "m": "19,1 x 138 cm", "k": 1.32, "p": 35.8553, "s": 2646, "f": "23559.jpg", "ac": 5, "w": 1},
+{"c": "23767", "n": "Smart Kastanie R1218", "g": "wr", "l": "Rooms", "e": "12 mm", "m": "19,1 x 138 cm", "k": 1.32, "p": 35.8553, "s": 476, "f": "23767.jpg", "ac": 5, "w": 1},
+{"c": "23543", "n": "Camelot Oak R1216", "g": "wr", "l": "Rooms", "e": "12 mm", "m": "19,1 x 138 cm", "k": 1.31, "p": 36.6774, "s": 558, "f": "23543.jpg", "ac": 5, "w": 1},
+{"c": "25283", "n": "Oak Sand 6804", "g": "esp", "l": "", "e": "8 mm", "m": "33 x 128,8 cm", "k": 2.55, "p": 37.195, "s": 1303, "f": "25283.jpg", "ac": 4, "w": 1},
+{"c": "25282", "n": "Oak Tradition 6805", "g": "esp", "l": "", "e": "8 mm", "m": "33 x 128,8 cm", "k": 2.55, "p": 37.195, "s": 1254, "f": "25282.jpg", "ac": 4, "w": 1},
+{"c": "25284", "n": "Oak Queens 6802", "g": "esp", "l": "", "e": "8 mm", "m": "33 x 128,8 cm", "k": 2.55, "p": 37.195, "s": 940, "f": "25284.jpg", "ac": 4, "w": 1},
+{"c": "25075", "n": "Hilside Oak K327", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 4456, "f": "25075.jpg", "ac": 4, "w": 1},
+{"c": "25082", "n": "Oak Taylor 6553", "g": "wr", "l": "Joka", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 1539, "f": "25082.jpg", "ac": 4, "w": 1},
+{"c": "25077", "n": "Silverdale Oak K451", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 1272, "f": "25077.jpg", "ac": 4, "w": 1},
+{"c": "25083", "n": "Sundance Oak K326", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 888, "f": "25083.jpg", "ac": 4, "w": 1},
+{"c": "25076", "n": "Sienna Montreux Oak K649", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 492, "f": "25076.jpg", "ac": 4, "w": 1},
+{"c": "25078", "n": "Antique Cashmere Oak K471", "g": "wr", "l": "Atlantic", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 37.2014, "s": 325, "f": "25078.jpg", "ac": 4, "w": 1},
+{"c": "25560", "n": "Sienna Montreux Oak K649", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,5 cm", "k": 2.22, "p": 37.4543, "s": 93, "f": "25076.jpg", "w": 1},
+{"c": "12072", "n": "Roble Capital Nature D-2999", "g": "rob", "l": "Mammut", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 37.7339, "s": 574, "f": "12072.jpg", "ac": 5},
+{"c": "19011", "n": "Roble Earthen K-233", "g": "rob", "l": "My Art", "e": "12 mm", "m": "19,2 x 129 cm", "k": 1.48, "p": 37.7339, "s": 309, "f": "19011.jpg", "ac": 5},
+{"c": "19009", "n": "Shak Pine K-229", "g": "rob", "l": "My Art", "e": "12 mm", "m": "19,2 x 129 cm", "k": 1.48, "p": 37.7339, "s": 192, "f": "19009.jpg", "ac": 5},
+{"c": "14482", "n": "Mountain Spruce Sepia D-3576", "g": "rob", "l": "Mammut", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 37.7339, "s": 148, "f": "14482.jpg", "ac": 5},
+{"c": "19008", "n": "Roble Misty K-231", "g": "rob", "l": "My Art", "e": "12 mm", "m": "19,2 x 129 cm", "k": 1.48, "p": 37.7339, "s": 75, "f": "19008.jpg", "ac": 5},
+{"c": "24652", "n": "Norfolk Oak White D80572", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 38.0666, "s": 1970, "f": "24652.jpg", "ac": 5, "w": 1},
+{"c": "24653", "n": "Norfolk Oak Beige D80582", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 38.0692, "s": 1619, "f": "24653.jpg", "ac": 5, "w": 1},
+{"c": "25507", "n": "Wheat Cornforth Oak K638", "g": "orc", "l": "Orca", "e": "8 mm", "m": "24,5 x 128,8 cm", "k": 2.52, "p": 38.5022, "s": 279, "f": "25079.jpg", "w": 1},
+{"c": "25206", "n": "Bourbon Hills K489", "g": "wr", "l": "", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 39.93, "s": 2992, "f": "25206.jpg", "ac": 4, "b": "corcho", "w": 1},
+{"c": "14166", "n": "Roble Capital Claro D-2800", "g": "rob", "l": "Mammut", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 41.5272, "s": 247, "f": "14166.jpg"},
+{"c": "16999", "n": "Roble Hella D-4754", "g": "ama", "l": "Amazone", "e": "10 mm", "m": "15,7 x 138 cm", "k": 1.3, "p": 43.1244, "s": 650, "f": "16999.jpg", "ac": 5},
+{"c": "18350", "n": "Pacana Silverton TP-5944", "g": "rob", "l": "Titan Prestige", "e": "14 mm", "m": "15,7 x 128 cm", "k": 1.41, "p": 43.1244, "s": 609, "f": "18350.jpg", "ac": 5},
+{"c": "20298", "n": "Chestnut Toro M-5539", "g": "ama", "l": "Vintage Classic", "e": "10 mm", "m": "19,2 x 129 cm", "k": 1.73, "p": 43.1244, "s": 499, "f": "20298.jpg", "ac": 4},
+{"c": "23010", "n": "Appalachian VLW-8155", "g": "ama", "l": "Vintage Long Wide", "e": "10 mm", "m": "24,2 x 200 cm", "k": 2.42, "p": 43.1244, "s": 440, "f": "23010.jpg", "ac": 5},
+{"c": "14759", "n": "Roble Harbour D-3570", "g": "rob", "l": "Robusto", "e": "12 mm", "m": "18,8 x 138 cm", "k": 1.3, "p": 43.1244, "s": 280, "f": "14759.jpg", "ac": 5},
+{"c": "12073", "n": "Roble Capital Medium D-2801", "g": "rob", "l": "Mammut", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 43.1244, "s": 197, "f": "12073.jpg", "ac": 5},
+{"c": "18351", "n": "Roble Chantilly TP-5953", "g": "rob", "l": "Titan Prestige", "e": "14 mm", "m": "15,7 x 128 cm", "k": 1.41, "p": 43.1244, "s": 186, "f": "18351.jpg", "ac": 5},
+{"c": "18349", "n": "Roble Asiatico Sterling TP-5967", "g": "rob", "l": "Titan Prestige", "e": "14 mm", "m": "15,7 x 128 cm", "k": 1.41, "p": 43.1244, "s": 74, "f": "18349.jpg"},
+{"c": "23771", "n": "Roble Claro Aserrado 3676", "g": "qs", "l": "Eligna Wide", "e": "8 mm", "m": "19 x 135,5 cm", "k": 2.06, "p": 43.8669, "s": 1613, "f": "23771.jpg"},
+{"c": "23772", "n": "Roble Grisaceo 3680", "g": "qs", "l": "Eligna Wide", "e": "8 mm", "m": "19 x 135,5 cm", "k": 2.06, "p": 43.8669, "s": 736, "f": "23772.jpg"},
+{"c": "25203", "n": "Arielle Sands K672", "g": "wr", "l": "", "e": "9 mm", "m": "24,5 x 200,3 cm", "k": 2.94, "p": 46.4766, "s": 2281, "f": "25203.jpg", "ac": 4, "b": "corcho", "w": 1},
+{"c": "24831", "n": "Eiche Santorini 2853", "g": "orc", "l": "Orca", "e": "12 mm", "m": "19,5 x 128,8 cm", "k": 1.51, "p": 47.426, "s": 498, "f": "24831.jpg", "ac": 5, "w": 1},
+{"c": "20299", "n": "Heriloom Oak 1519", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,2 x 129 cm", "k": 2.23, "p": 48.7567, "s": 1826, "f": "20299.jpg", "w": 1},
+{"c": "24392 y 24418", "n": "Solar Oak K405", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 8691, "f": "24392.jpg", "ac": 5, "w": 1},
+{"c": "24573", "n": "Golden Vista Oak K230", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 4515, "f": "24573.jpg", "ac": 5, "w": 1},
+{"c": "24571 y 24570", "n": "Mist Ethereal Oak K668", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 4455, "f": "24571.jpg", "ac": 5, "w": 1},
+{"c": "24828", "n": "Silverdale Oak K451", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 200,3 cm", "k": 2.73, "p": 48.8417, "s": 1841, "f": "24828.jpg", "ac": 5, "w": 1},
+{"c": "24781", "n": "Historic Oak 5947", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 1827, "f": "24781.jpg", "ac": 5, "w": 1},
+{"c": "24782", "n": "Tornado Oak K395", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 1704, "f": "24782.jpg", "ac": 5, "w": 1},
+{"c": "24783", "n": "Eurus Oak K406", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 1701, "f": "24783.jpg", "ac": 5, "w": 1},
+{"c": "24568", "n": "Misty Plains Oak K231", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 1672, "f": "24568.jpg", "ac": 5, "w": 1},
+{"c": "24827", "n": "Red River Hickory 8156", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 200,3 cm", "k": 2.73, "p": 48.8417, "s": 1119, "f": "24827.jpg", "ac": 5, "w": 1},
+{"c": "24644", "n": "Skydive Oak K396", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 882, "f": "24644.jpg", "ac": 5, "w": 1},
+{"c": "24391", "n": "Wild West Oak K224", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 863, "f": "24391.jpg", "ac": 5, "w": 1},
+{"c": "24856", "n": "Appalachian Hickory 8155", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 606, "f": "24856.jpg", "ac": 5, "w": 1},
+{"c": "24830", "n": "Steelworks Oak K287", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 200,3 cm", "k": 2.73, "p": 48.8417, "s": 108, "f": "24830.jpg", "ac": 5, "w": 1},
+{"c": "24698", "n": "Spirit Oak", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 50.9133, "s": 421, "f": "24698.jpg", "ac": 5, "w": 1},
+{"c": "24729", "n": "Diego Organic 8006", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 50.9133, "s": 106, "f": "24729.jpg", "ac": 5, "w": 1},
+{"c": "24649", "n": "Morgan Oak Beige D40462", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 727, "f": "24649.jpg", "ac": 5, "w": 1},
+{"c": "24651", "n": "Morgan Oak Brown D40482", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 710, "f": "24651.jpg", "ac": 5, "w": 1},
+{"c": "24654", "n": "Norfolk Oak D80592", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 648, "f": "24654.jpg", "ac": 5, "w": 1},
+{"c": "24650", "n": "Morgan Oak Silver D40472", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 446, "f": "24650.jpg", "ac": 5, "w": 1},
+{"c": "24648", "n": "Morgan Oak Toffee D40452", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 366, "f": "24648.jpg", "ac": 5, "w": 1},
+{"c": "24655", "n": "Norfolk Oak Brown D80602", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 172, "f": "24655.jpg", "ac": 5, "w": 1},
+{"c": "25510", "n": "History Oak 5947", "g": "wr", "l": "More", "e": "14 mm", "m": "19,2 x 128,5 cm", "k": 1.23, "p": 53.24, "s": 1693, "f": "25510.jpg", "ac": 6, "w": 1},
+{"c": "25508", "n": "Wild West Oak K224", "g": "wr", "l": "More", "e": "14 mm", "m": "19,2 x 128,5 cm", "k": 1.23, "p": 53.24, "s": 414, "f": "25508.jpg", "ac": 6, "w": 1}
+];
+const $=id=>document.getElementById(id);
+const RESPALDO={venta:1650,fecha:'2026-12-18'};
+let banco=null, dolar=0, base=null;
+const pesos=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dma=s=>s.split('-').reverse().map(x=>+x).join('/');
+const leer=s=>{s=String(s).trim().replace(/[^\d.,]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return +s||0};
+const ok=v=>v>=300&&v<=20000;
+const escala=()=>document.querySelectorAll('.papel').forEach(m=>m.clientWidth&&(m.firstElementChild.style.transform='scale('+m.clientWidth/794+')'));
+const ro=new ResizeObserver(escala);ro.observe(document.querySelector('.hojas'));escala();
+const propio=()=>!banco||Math.abs(dolar-banco.venta)>.004;
+const zona=()=>$("zcba").checked?1.5:1; // recargo por m² en dólares: Córdoba +1,5 y CABA +1
+function pintar(){
+  document.querySelectorAll('[data-p]').forEach(e=>e.textContent=pesos((+e.dataset.p+zona())*dolar));
+  document.querySelectorAll('[data-r]').forEach(e=>{const [a,b]=e.dataset.r.split(',').map(v=>(+v+zona())*dolar/1000);const x=Math.floor(a),y=Math.ceil(b);e.textContent=b-a<.01?pesos(a*1000):`$${x} a $${y} mil`});
+  document.querySelectorAll('[data-desde]').forEach(e=>e.textContent='desde '+pesos((+e.dataset.desde+zona())*dolar));
+  const f=dma(hoyISO()), d='$ '+dolar.toLocaleString('es-AR');
+  const tx={corto:`Valores al ${f}, sujetos a cambio.`,tapa:`Precios al ${f}.`,largo:propio()||banco?.mano?`Precios al ${f}, calculados con un dólar de ${d}. Cambian con el dólar y el stock está sujeto a disponibilidad.`:`Precios al ${f}, calculados con el dólar oficial Banco Nación (${d}). Cambian con el dólar y el stock está sujeto a disponibilidad.`};
+  document.querySelectorAll('[data-d]').forEach(e=>e.textContent=tx[e.dataset.d]);
+  $('hoy').hidden=!banco||!propio();$('guardar').hidden=!base||!propio();
+}
+const sinp=()=>document.body.classList.contains('sinp');
+function nota(t,mal,solo){$('nota').textContent=t+' ';$('nota').className=mal?'mal':'';if(sinp()||solo)return;const a=document.createElement('a');a.href='https://www.bna.com.ar/Personas';a.target='_blank';a.rel='noopener';a.textContent='Ver Banco Nación';$('nota').append(a);$('nota').className=mal?'mal':''}
+function notaDolar(){
+  if(sinp())return nota('El PDF sale sin ningún precio.');
+  if(!banco)return nota('No pude leer el dólar del día. Escribilo arriba antes de armar el PDF.',true);
+  if(propio())return nota(`Dólar cambiado a mano, solo para este PDF. El del Banco Nación es $ ${banco.venta.toLocaleString('es-AR')} (${dma(banco.fecha)}).`);
+  const dias=Math.round((new Date(hoyISO()+'T12:00')-new Date(banco.fecha+'T12:00'))/864e5);
+  nota((banco.mano?'Dólar guardado a mano el ':'Dólar Banco Nación venta del ')+dma(banco.fecha)+'.'+(dias>3?' Tiene varios días: revisalo antes de mandar.':dias>0?' Fijate si hoy cambió.':''),dias>3);
+}
+const poner=v=>{dolar=v;$('dolar').value=v.toLocaleString('es-AR',{useGrouping:false});pintar()};
+let tocado=false;
+$('dolar').addEventListener('input',()=>{tocado=true;const v=leer($('dolar').value);if(ok(v)){dolar=v;pintar();notaDolar();listo()}else{nota('Ese dólar no parece correcto.',true);$('pdf').disabled=true}});
+document.querySelectorAll('[name=modo]').forEach(r=>r.addEventListener('change',()=>{
+  document.body.classList.toggle('sinp',$('msin').checked);
+  listo();notaDolar()}));
+const elegidas=()=>[...document.querySelectorAll('.marco')].filter(m=>m.clientWidth&&m.querySelector('.va input').checked).map(m=>m.querySelector('.hoja'));
+const listo=()=>{const n=elegidas().length;$('pdf').disabled=!n||!sinp()&&!ok(leer($('dolar').value));$('pdf').textContent=n?`Armar PDF (${n})`:'Elegí una hoja'};
+/* Líneas en el orden en que salen: nombre, color de fondo, color de texto, frase del índice y cartel de la hoja */
+const LIN=[
+ ['bar','7 mm súper oferta','#FBB748','#1A1A1A','Smart, Standard y Kronofix al mejor precio.','La manta va aparte'],
+ ['ofe','Ofertas','#EE5430','#1A1A1A','Partidas en oferta, de 7 a 12 mm.','La manta va aparte'],
+ ['std','Standard, Smart y Kronofix','#FDDFA6','#1A1A1A','7 mm, el resto de los colores.','La manta va aparte'],
+ ['cat','Catwalk','#B2B2B2','#1A1A1A','8 mm, sin bisel: el piso se ve parejo.','La manta va aparte'],
+ ['dyn','Dynamic','#80ADDA','#1A1A1A','8 mm. La línea con más colores.','La manta va aparte'],
+ ['cas','Castello y Variostep','#C98468','#1A1A1A','8 mm, también en tabla angosta.','La manta va aparte'],
+ ['exq','Exquisit y Superior','#753748','#FFFFFF','8 mm, con opción de tabla ancha.','La manta va aparte'],
+ ['esp','Espina de pescado','#FDDFA6','#1A1A1A','8 mm, colocación en espina.','La manta va aparte'],
+ ['ama','Amazone y Vintage','#EE5430','#1A1A1A','10 mm, tablas angostas o bien largas.','La manta va aparte'],
+ ['rob','Robusto, Mammut y Titan','#FBB748','#1A1A1A','12 y 14 mm. Los más gruesos.','La manta va aparte'],
+ ['wr','Water Resistant','#80ADDA','#1A1A1A','De 7 a 14 mm, resistentes al agua.','Resistente al agua'],
+ ['h2o','H2O','#FDDFA6','#1A1A1A','8 mm, resistentes al agua.','Resistente al agua'],
+ ['orc','Orca','#1A1A1A','#FFFFFF','Resisten el agua por arriba. Sirven en cocina y baño.','Resiste el agua por arriba'],
+ ['cor','Corepel','#C98468','#1A1A1A','6,5 mm, resistentes al agua.','Resistente al agua'],
+ ['qs','Quick-Step','#B2B2B2','#1A1A1A','8 mm, tabla ancha Eligna Wide.','La manta va aparte']];
+const AN='font-family: Anton, Impact, sans-serif; font-weight: 400',OS="font-family: Oswald, 'Arial Narrow', sans-serif; font-weight: 600";
+const lee=(k,v)=>{try{return JSON.parse(localStorage.getItem('flot-cba-'+k))??v}catch{return v}},graba=(k,v)=>{try{localStorage.setItem('flot-cba-'+k,JSON.stringify(v))}catch{}};
+let ini=lee('lineas',['bar','dyn','exq','orc']);
+if(!lee('v2',0)){if(ini.join()==='std,dyn,exq,orc')ini[0]='bar';else if(!ini.includes('bar'))ini.unshift('bar');graba('v2',1)} // suma el grupo nuevo a lo que ya estaba guardado
+if(!lee('v3',0)){if(ini.includes('wr'))ini.push('h2o');graba('v3',1)}
+const eleg=new Set(ini),sacados=new Set(lee('sacados',[])),fuera=new Set();
+if(lee('zona','cba')==='caba')$('zcaba').checked=true;
+const num=n=>n.toLocaleString('es-AR');
+const BIS=new Set(["11687", "11688", "12072", "12073", "14165", "14166", "14482", "14691", "14704", "14759", "15668", "15976", "16999", "17002", "17006", "17933", "18180", "18210", "18275", "18349", "18350", "18351", "18916", "18946", "19008", "19009", "19011", "19021", "19189", "19210", "19214", "19319", "19320", "19325", "19329", "19330", "19332", "19338", "19340", "19377", "19385", "20222", "20298", "20299", "20522", "20708", "20805", "21904", "22567", "23010", "23543", "23554", "23555", "23559", "23565", "23572", "23575", "23760", "23766", "23767", "23806", "24391", "24392", "24414", "24568", "24571", "24573", "24644", "24648", "24649", "24650", "24651", "24652", "24653", "24654", "24655", "24695", "24698", "24729", "24737", "24738", "24742", "24758", "24781", "24782", "24783", "24827", "24828", "24830", "24831", "24856", "24883", "24933", "24934", "25075", "25076", "25077", "25078", "25079", "25080", "25082", "25083", "25203", "25204", "25206", "25209", "25210", "25282", "25283", "25284", "25340", "25341", "25507", "25560", "5622"]),SIN=new Set([]); // con bisel (MAXIPISO y lista) y con textura sincronizada
+const n_=s=>parseFloat(String(s).replace(',','.'))||0,tiene=(S,r)=>r.c.split(' y ').some(c=>S.has(c));
+const chip=(t,c)=>`<span style="background: ${c}; color: #1A1A1A; ${OS}; font-size: 15px; line-height: 1.2; padding: 2px 8px; white-space: nowrap">${t}</span>`;
+const destaca=(r,w)=>{const v=virtudes(r);return v.length?`<div style="position: absolute; left: 8px; bottom: 8px; max-width: ${w}px; display: flex; flex-wrap: wrap-reverse; gap: 4px">${v.map(x=>chip(...x)).join('')}</div>`:''};
+const PZ='<strong>Imbatible:</strong> más grueso o más resistente, al precio de uno común. ';
+/* Destacados: lo que hace bueno a cada piso salta a la vista. Pisazo = 10 mm que no cuesta más que un Dynamic de 8,
+   o 12 mm (o más) que no cuesta más que la mitad de los de 10 */
+const DYN=Math.max(...D.filter(r=>r.l==='Dynamic').map(r=>r.p)),d10=D.filter(r=>n_(r.e)===10).map(r=>r.p).sort((a,b)=>a-b),M10=d10[Math.floor(d10.length/2)];
+const pz=r=>n_(r.e)>=12&&r.p<=M10?`${r.e} a precio de 10 mm`:n_(r.e)>=10&&r.p<=DYN?`${r.e} a precio de 8 mm`:'';
+const virtudes=r=>[n_(r.e)>=10&&['Extra grueso: '+r.e,'#FBB748'],r.ac>=5&&['AC'+r.ac+', alto tránsito','#FFFFFF'],tiene(BIS,r)&&['Con bisel','#FFFFFF'],tiene(SIN,r)&&['Textura sincronizada','#FFFFFF']].filter(Boolean);
+/* Entrega inmediata: solo lo que hay en el depósito de Córdoba. La lista se arma con el stock de Córdoba
+   (la planilla de la página de stock) y, si hay conexión, los metros se actualizan solos al abrir la página */
+const DT=[...D],DC=[{"c": "23548", "n": "Beton D4739", "e": "8 mm", "m": "32,6 x 138 cm", "k": 2.25, "p": 12.4146, "s": 65.25, "f": "k-23548.jpg", "g": "ofe", "sk": ["23548"], "ac": 4}, {"c": "23555 y 23570", "n": "Pesaro Zement D4739", "g": "esp", "l": "", "e": "8 mm", "m": "13,3 x 66,5 cm", "k": 1.24, "p": 12.4146, "s": 59.52, "f": "23555.jpg", "ac": 4, "sk": ["23555"]}, {"c": "11678", "n": "Roble Sutter D-742", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 16.8795, "s": 45.6, "f": "k-11678.jpg", "g": "std", "sk": ["11678"]}, {"c": "18188", "n": "Milenium Oak D-3530", "g": "bar", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 16.8795, "s": 196.8, "f": "18188.jpg", "ac": 3, "sk": ["18188"]}, {"c": "24891", "n": "Chene Aurelia 1995", "e": "7 mm", "m": "19,2 x 128,5 cm", "k": 2.47, "p": 17.7628, "s": 185.25, "f": "k-24891.jpg", "g": "ofe", "sk": ["24891"]}, {"c": "20518", "n": "Century Oak Beige 4176", "g": "cat", "l": "Catwalk", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 18.634, "s": 48.99, "f": "20518.jpg", "sk": ["20518"]}, {"c": "24689", "n": "Light Brushed Oak 8634", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 19.0091, "s": 126.56, "f": "k-24689.jpg", "g": "cas", "sk": ["24689"], "ac": 4}, {"c": "24380", "n": "Amerigo D80732", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.14, "p": 19.0091, "s": 8.56, "f": "24380.jpg", "sk": ["24380"]}, {"c": "24410", "n": "Hayloft Oak K337", "g": "ofe", "l": "", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 19.0091, "s": 31.08, "f": "24410.jpg", "ac": 4, "sk": ["24410"]}, {"c": "20522", "n": "Roble Trend Brown D-3128", "g": "exq", "l": "Superior", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 20.8725, "s": 31.95, "f": "20522.jpg", "ac": 4, "sk": ["20522"]}, {"c": "20222", "n": "Roble Trend Grey D-3126", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 20.9088, "s": 119.28, "f": "20222.jpg", "ac": 4, "sk": ["20222"]}, {"c": "19319", "n": "Desert Oak 8199", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128 cm", "k": 2.22, "p": 23.2199, "s": 1.9, "f": "19319.jpg", "ac": 4, "sk": ["19319"]}, {"c": "21904", "n": "Roble Sutter D-742", "g": "exq", "l": "Superior", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 23.2199, "s": 8.52, "f": "21904.jpg", "ac": 4, "sk": ["21904"]}, {"c": "19856", "n": "Roble Trend Brown D-3128", "g": "std", "l": "Standard", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.4, "p": 23.5224, "s": 12, "f": "20522.jpg", "sk": ["19856"]}, {"c": "23138", "n": "Haya Nobelle D-1424", "e": "7 mm", "m": "19,3 x 138 cm", "k": 2.39, "p": 23.5224, "s": 4.8, "f": "k-23138.jpg", "g": "std", "sk": ["23138"]}, {"c": "24703", "n": "Vinto Nussbaum 5956", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 23.7644, "s": 26.64, "f": "k-24703.jpg", "g": "ofe", "sk": ["24703"], "ac": 4}, {"c": "24841", "n": "Arizona Eiche Grau M1022", "g": "wr", "l": "", "e": "10 mm", "m": "19,3 x 138 cm", "k": 1.6, "p": 24.2, "s": 206.4, "f": "24841.jpg", "w": 1, "sk": ["24841"]}, {"c": "23552", "n": "Tessin Chesnut R1017", "e": "10 mm", "m": "19,1 x 138 cm", "k": 1.58, "p": 24.805, "s": 14.22, "f": "k-23552.jpg", "g": "wr", "sk": ["23552"], "ac": 5, "w": 1}, {"c": "24393", "n": "Elemental Oak K064", "g": "ofe", "l": "", "e": "10 mm", "m": "19,2 x 200 cm", "k": 1.92, "p": 24.9563, "s": 80.64, "f": "24393.jpg", "ac": 4, "sk": ["24393"]}, {"c": "24688", "n": "Light Brushed Oak 8634", "e": "12 mm", "m": "19,2 x 128,5 cm", "k": 1.48, "p": 24.9563, "s": 47.36, "f": "k-24688.jpg", "g": "rob", "sk": ["24688"], "ac": 4}, {"c": "24400", "n": "Antique Volcano Oak K461", "g": "ofe", "l": "", "e": "12 mm", "m": "19,2 x 128,5 cm", "k": 1.48, "p": 26.9527, "s": 16.28, "f": "24400.jpg", "ac": 5, "sk": ["24400"]}, {"c": "20376", "n": "Sommer Eiche D-3901", "g": "dyn", "l": "Dynamic", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 27.6061, "s": 164.01, "f": "20376.jpg", "sk": ["20376"]}, {"c": "16095", "n": "Roble Trend D-3125", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 29.2396, "s": 80.94, "f": "k-16095.jpg", "g": "exq", "sk": ["16095"]}, {"c": "20805", "n": "Iceberg Oak K336", "g": "cas", "l": "Variostep", "e": "8 mm", "m": "19,2 x 128,5 cm", "k": 2.22, "p": 29.2396, "s": 2.26, "f": "20805.jpg", "ac": 4, "sk": ["20805"]}, {"c": "25340", "n": "Acatia", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 130.2, "f": "25340.jpg", "ac": 4, "w": 1, "sk": ["25340"]}, {"c": "24933", "n": "Edge", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 80.29, "f": "24933.jpg", "ac": 4, "w": 1, "sk": ["24933"]}, {"c": "24934", "n": "Pulse", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 141.05, "f": "24934.jpg", "ac": 4, "w": 1, "sk": ["24934"]}, {"c": "25341", "n": "Manara", "g": "h2o", "l": "H2o", "e": "8 mm", "m": "19,8 x 121,6 cm", "k": 2.17, "p": 29.887, "s": 141.05, "f": "25341.jpg", "ac": 4, "w": 1, "sk": ["25341"]}, {"c": "19808", "n": "Premium Oak Nature 4955", "e": "12 mm", "m": "", "k": 1.3, "p": 31.8533, "s": 91, "f": "k-19808.jpg", "g": "rob", "sk": ["19808"]}, {"c": "23580", "n": "Virgin Chestnut M1229", "e": "12 mm", "m": "18,8 x 137,5 cm", "k": 1.3, "p": 31.8533, "s": 23.4, "f": "k-23580.jpg", "g": "rob", "sk": ["23580"], "ac": 5}, {"c": "24758", "n": "Eiche Halsa", "g": "orc", "l": "Orca", "e": "6 mm", "m": "19,5 x 128,8 cm", "k": 2.76, "p": 32.7485, "s": 16.56, "f": "24758.jpg", "ac": 5, "w": 1, "sk": ["24758"]}, {"c": "24888", "n": "Rutherford Oak K488", "e": "7 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 33.3316, "s": 166.5, "f": "k-24888.jpg", "g": "orc", "sk": ["24888"], "b": 1, "w": 1}, {"c": "24687", "n": "Camrose Oak 8575", "e": "6 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 33.3316, "s": 2.26, "f": "k-24687.jpg", "g": "orc", "sk": ["24687"], "b": 1, "w": 1}, {"c": "23576", "n": "Saverne Eiche D-3074", "e": "12 mm", "m": "18,8 x 137,5 cm", "k": 1.3, "p": 38.0138, "s": 29.9, "f": "k-23576.jpg", "g": "rob", "sk": ["23576"], "ac": 5}, {"c": "23752", "n": "Smart Chesnut P1203", "e": "12 mm", "m": "19,1 x 138 cm", "k": 1.32, "p": 38.8496, "s": 26.4, "f": "k-23752.jpg", "g": "wr", "sk": ["23752"], "ac": 5, "w": 1}, {"c": "90007", "n": "Lakeland Oak 5936", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.01, "p": 39.4278, "s": 132.66, "f": "k-90007.jpg", "g": "orc", "sk": ["90007"], "b": 1, "w": 1}, {"c": "90006", "n": "Buckingham Oak K329", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 39.4278, "s": 235.04, "f": "k-90006.jpg", "g": "orc", "sk": ["90006"], "w": 1}, {"c": "14167", "n": "Mountain Brown D-3575", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 41.5272, "s": 11.12, "f": "k-14167.jpg", "g": "rob", "sk": ["14167"]}, {"c": "14166", "n": "Roble Capital Claro D-2800", "g": "rob", "l": "Mammut", "e": "12 mm", "m": "18,8 x 185 cm", "k": 1.39, "p": 41.5272, "s": 33.36, "f": "14166.jpg", "sk": ["14166"]}, {"c": "11686", "n": "Roble Stirling Medio D-2805", "e": "8 mm", "m": "19,3 x 138 cm", "k": 2.13, "p": 41.9841, "s": 172.53, "f": "k-11686.jpg", "g": "exq", "sk": ["11686"]}, {"c": "18053", "n": "Fantasy Wood D-4779", "e": "12 mm", "m": "18,8 x 138 cm", "k": 1.3, "p": 43.1244, "s": 85.8, "f": "k-18053.jpg", "g": "rob", "sk": ["18053"]}, {"c": "14759", "n": "Roble Harbour D-3570", "g": "rob", "l": "Robusto", "e": "12 mm", "m": "18,8 x 138 cm", "k": 1.3, "p": 43.1244, "s": 83.4, "f": "14759.jpg", "ac": 5, "sk": ["14759"]}, {"c": "20299", "n": "Heriloom Oak 1519", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,2 x 129 cm", "k": 2.23, "p": 48.7567, "s": 8.88, "f": "20299.jpg", "w": 1, "sk": ["20299"]}, {"c": "22163", "n": "Amalfi Oak 1516", "e": "8 mm", "m": "19,2 x 129 cm", "k": 2.23, "p": 48.7567, "s": 8.92, "f": "k-22163.jpg", "g": "orc", "sk": ["22163"], "w": 1}, {"c": "24879", "n": "Aspen Oak 8630", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.7633, "s": 22.6, "f": "k-24879.jpg", "g": "orc", "sk": ["24879"], "w": 1}, {"c": "24392 y 24418", "n": "Solar Oak K405", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 2.26, "f": "24392.jpg", "ac": 5, "w": 1, "sk": ["24392"]}, {"c": "24573", "n": "Golden Vista Oak K230", "g": "orc", "l": "Orca", "e": "8 mm", "m": "19,5 x 128,8 cm", "k": 2.26, "p": 48.8417, "s": 2.26, "f": "24573.jpg", "ac": 5, "w": 1, "sk": ["24573"]}, {"c": "23948", "n": "Aramis Oak 1531", "e": "8 mm", "m": "19,2 x 129 cm", "k": 2.23, "p": 48.9439, "s": 26.76, "f": "k-23948.jpg", "g": "orc", "sk": ["23948"], "w": 1}, {"c": "24651", "n": "Morgan Oak Brown D40482", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 1.87, "f": "24651.jpg", "ac": 5, "w": 1, "sk": ["24651"]}, {"c": "24650", "n": "Morgan Oak Silver D40472", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 1.87, "f": "24650.jpg", "ac": 5, "w": 1, "sk": ["24650"]}, {"c": "24649", "n": "Morgan Oak Beige D40462", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 1.87, "f": "24649.jpg", "ac": 5, "w": 1, "sk": ["24649"]}, {"c": "24655", "n": "Norfolk Oak Brown D80602", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 3.74, "f": "24655.jpg", "ac": 5, "w": 1, "sk": ["24655"]}, {"c": "24648", "n": "Morgan Oak Toffee D40452", "g": "cor", "l": "Corepel", "e": "6,5 mm", "m": "19,3 x 138 cm", "k": 1.87, "p": 51.909, "s": 1.87, "f": "24648.jpg", "ac": 5, "w": 1, "sk": ["24648"]}];
+for(const c of ["11687", "11688", "12072", "12073", "14165", "14166", "14482", "14691", "14704", "14759", "15668", "15976", "16095", "16999", "17002", "17006", "17933", "18180", "18210", "18275", "18349", "18350", "18351", "18916", "18946", "19008", "19009", "19011", "19021", "19189", "19210", "19214", "19319", "19320", "19325", "19329", "19330", "19332", "19338", "19340", "19377", "19385", "20222", "20298", "20299", "20522", "20708", "20805", "21904", "22567", "23010", "23543", "23554", "23555", "23559", "23565", "23572", "23575", "23760", "23766", "23767", "23806", "24391", "24392", "24414", "24568", "24571", "24573", "24644", "24648", "24649", "24650", "24651", "24652", "24653", "24654", "24655", "24695", "24698", "24729", "24737", "24738", "24742", "24758", "24781", "24782", "24783", "24827", "24828", "24830", "24831", "24856", "24883", "24933", "24934", "25075", "25076", "25077", "25078", "25079", "25080", "25082", "25083", "25203", "25204", "25206", "25209", "25210", "25282", "25283", "25284", "25340", "25341", "25507", "25560", "5622"])BIS.add(c);
+const MINC=10,SKUC={'14618':'24618'}; // menos de 10 m² en Córdoba no se muestra
+let stockCba={fecha:'2026-12-26',vivo:false},elegTodo=null;
+const enCba=()=>$('scba').checked;
+const usar=()=>{D.length=0;D.push(...(enCba()?DC.filter(r=>r.s>=MINC):DT))};
+const cbaTxt=()=>`Stock de Córdoba ${stockCba.vivo?'actualizado':'al'} ${dma(stockCba.fecha.slice(0,10))}${stockCba.vivo&&stockCba.fecha.length>10?' a las '+stockCba.fecha.slice(11,16):''}, solo lo que tiene ${MINC} m² o más. `;
+const ponerCba=(on,dib)=>{if(on){elegTodo=elegTodo||[...eleg];usar();eleg.clear();LIN.forEach(l=>{if(D.some(r=>r.g===l[0]))eleg.add(l[0])});$('zcba').checked=true}else{usar();if(elegTodo){eleg.clear();elegTodo.forEach(g=>eleg.add(g));elegTodo=null}}if(dib){dibujar();pintar()}};
+ponerCba(true,false);
+const cargarStock=()=>fetch('https://script.google.com/macros/s/AKfycbw9bYvlWTbq8h736zhANFcbV5ALWkCT6CW6iwj7ymfcFNXtiNnRnbCsjFzgHBdMxdJh/exec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)return;const m={};
+  for(const p of d.productos||[])for(const c of String(p.sku||'').match(/\d{3,6}/g)||[]){const k=SKUC[c]||c;m[k]=(m[k]||0)+(+p.m2||0)}
+  for(const r of DC)r.s=Math.round(r.sk.reduce((a,c)=>a+(m[c]||0),0)*100)/100;
+  stockCba={fecha:String(d.actualizado||hoyISO()),vivo:true};if(enCba()){usar();dibujar()}}).catch(()=>{});
+cargarStock();setInterval(cargarStock,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarStock()}); // se vuelve a leer la planilla cada 5 minutos y al volver a la pestaña
+const mm=[...new Set(D.map(r=>r.e))].sort((a,b)=>parseFloat(a.replace(',','.'))-parseFloat(b.replace(',','.')));
+$('esp').innerHTML='<option value="">Todos</option>'+mm.map(e=>`<option>${e}</option>`).join('');
+const pasa=r=>(!$('esp').value||r.e===$('esp').value)&&(!$('agua').checked||r.w)&&(!$('top').checked||pz(r));
+const de=g=>D.filter(r=>r.g===g&&pasa(r)&&!sacados.has(r.c));
+const muestra=g=>{let v=de(g);if(!$('ltodo').checked)v=[...v].sort((a,b)=>!!pz(b)-!!pz(a)||b.s-a.s).slice(0,6);return v.sort((a,b)=>a.p-b.p||b.s-a.s)};
+const rango=v=>`${Math.min(...v.map(r=>r.p))},${Math.max(...v.map(r=>r.p))}`;
+const pie=(t,wa)=>`<div style="margin: auto 44px 10px; font-size: 15.5px; line-height: 1.35; color: #4A4A48">${t}</div><div style="flex: none; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 84px; padding: 0 44px; background: #FBB748; text-decoration: none; color: #1A1A1A"><div style="${OS}; font-size: 25px">${wa}</div><div style="${AN}; font-size: 34px">PEWEN PISOS</div></div>`;
+const aparte=(m,nota)=>`<span class="con">Precio por m² solo del piso, con IVA, pago en efectivo. <span data-d="tapa"></span> Aparte van</span><span class="sin">Además del piso van</span> ${m}nylon, zócalos, varillas, colocación y envío.`;
+const marco=(k,html)=>`<div class="marco"><label class="va"><input type="checkbox" data-k="${k}" ${fuera.has(k)?'':'checked'}>Va en el PDF</label><div class="papel"><section class="hoja" data-n="${k}"><div style="position: relative; width: 794px; height: 1123px; box-sizing: border-box; overflow: hidden; background: #FFFFFF; color: #1A1A1A; font-family: 'Hanken Grotesk', Arial, sans-serif; display: flex; flex-direction: column">${html}</div></section></div></div>`;
+function indice(ls){
+  const h=Math.min(190,Math.floor(780/ls.length)-5),gr=h>=118,iw=gr?Math.round(h*1.63):Math.round(h*1.7);
+  return marco('indice',`<div style="flex: none; height: 188px; box-sizing: border-box; padding: 20px 44px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start"><img src="img/logo.png" alt="Pewen" style="width: 170px; height: auto; display: block"><h1 style="margin: 0; ${AN}; font-size: 62px; line-height: 1.1; text-transform: uppercase; white-space: nowrap"><span class="con">¿Cuánto querés gastar?</span><span class="sin">¿Qué piso buscás?</span></h1></div>
+<div style="display: flex; flex-direction: column; gap: 5px">${ls.map(([l,v])=>{const f=[...v].sort((a,b)=>b.s-a.s)[0].f,t=l[1].length>20;return `<div data-ir="${l[0]}0" style="display: flex; height: ${h}px; background: ${l[2]}; color: ${l[3]}"><img src="img/${f}" alt="Piso de la línea ${l[1]}" style="width: ${iw}px; height: ${h}px; flex: none; object-fit: cover; display: block">`+(gr
+  ?`<div style="flex: 1; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start"><h2 style="margin: 0; ${AN}; font-size: ${t?34:h>150?46:36}px; line-height: 1.1; text-transform: uppercase; white-space: nowrap">${l[1]}</h2><div class="con" style="margin-top: 2px; ${OS}; font-size: ${h>150?30:25}px; line-height: 1.25"><span data-r="${rango(v)}"></span> el m²</div><div style="margin-top: 4px; font-size: ${h>150?20:17}px; line-height: 1.3; font-weight: 500">${l[4]}</div></div>`
+  :`<div style="flex: 1; padding: 0 30px 0 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><h2 style="margin: 0; ${AN}; font-size: ${h>70?26:22}px; line-height: 1.15; text-transform: uppercase; white-space: nowrap">${l[1]}</h2><div style="font-size: ${h>70?16:14}px; line-height: 1.25; font-weight: 500; white-space: nowrap">${l[4]}</div></div><div class="con" style="${OS}; font-size: ${h>70?26:23}px; line-height: 1.2; white-space: nowrap"><span data-r="${rango(v)}"></span></div></div>`)+'</div>'}).join('')}</div>`+pie(aparte('manta (salvo en los que la incluyen), '),enCba()?'Entrega inmediata en Córdoba':'Decinos cuál te gustó'));
+}
+const pisazo=t=>`<span style="background: #1A1A1A; color: #FBB748; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">IMBATIBLE: ${t}</span>`;
+const cartel=(t,c,k='#1A1A1A')=>`<span style="background: ${c}; color: ${k}; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">${t}</span>`;
+// mix: la línea tiene pisos con y sin manta, así que cada uno lo aclara
+const ficha=(r,mix)=>{const c=(pz(r)?pisazo(pz(r)):'')+(r.s<100?cartel(`Últimos ${r.s} m²`,'#EE5430'):'')+(r.b?cartel(r.b==='corcho'?'Manta de corcho incluida':'Manta incluida','#FFFFFF'):'');
+  return `<div style="position: relative; width: 343px"><div style="position: relative; width: 343px; height: 158px"><img src="img/${r.f}" alt="Piso ${r.n}" style="width: 343px; height: 158px; object-fit: cover; object-position: 50% 80%; display: block">${c?`<div style="position: absolute; left: 8px; top: 8px; right: 52px; display: flex; flex-wrap: wrap; gap: 6px">${c}</div>`:''}${destaca(r,327)}</div>
+<h2 style="margin: 6px 0 0; ${OS}; font-size: ${r.n.length>25?21:25}px; line-height: 30px; white-space: nowrap">${r.n}</h2>
+<div style="margin-top: 2px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 15px; line-height: 1.35; white-space: nowrap">${r.l&&LIN.find(l=>l[0]===r.g)[1]!==r.l?r.l+', ':''}${r.e}${r.ac?', AC'+r.ac:''}<br>${r.m}<br>caja ${num(r.k)} m² · cód. ${r.c}</div><div class="con" style="${AN}; font-size: 32px; line-height: 1.15; white-space: nowrap"><span data-p="${r.p}"></span></div></div><button class="x" type="button" data-no="1" data-x="${r.c}" aria-label="Sacar ${r.n}" title="Sacar este piso"></button></div>`};
+function hojaLinea(l,v,todo,i,n){
+  const traen=todo.every(r=>r.b),mix=!traen&&D.some(r=>r.g===l[0]&&r.b),ac=v.some(r=>r.ac);
+  return marco(l[0]+i,`<div style="flex: none; height: 148px; box-sizing: border-box; padding: 14px 44px 16px; background: ${l[2]}; color: ${l[3]}; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch"><h1 style="margin: 0; ${AN}; font-size: ${l[1].length>20?48:58}px; line-height: 1.1; text-transform: uppercase; white-space: nowrap">${l[1]}</h1><div style="display: flex; justify-content: space-between; align-items: center"><div style="${OS}; font-size: 31px; line-height: 1.2"><span class="con"><span data-r="${rango(todo)}"></span> el m²</span><span class="sin" style="font-size: 24px">${l[4]}</span></div><span style="background: #FFFFFF; color: #1A1A1A; ${OS}; font-size: 20px; line-height: 1.2; padding: 4px 12px">${n>1?`Hoja ${i+1} de ${n}`:l[5]}</span></div></div><div style="padding: 18px 44px 0; display: grid; grid-template-columns: repeat(2, 343px); gap: 14px 20px">${v.map(r=>ficha(r,mix)).join('')}</div>`
+  +pie((v.some(r=>pz(r))?PZ:'')+(l[0]==='orc'?'Ningún piso resiste la humedad que viene de abajo. ':'')+(ac?'<strong>AC:</strong> resistencia al desgaste; más alto, más aguante. ':'')+aparte(traen?'':mix?'manta (salvo en los que dicen incluida), ':'manta, '),enCba()?'Entrega inmediata en Córdoba':'¿Te gustó uno? Avisanos cuál'));
+}
+function dibujar(){
+  $('lineas').innerHTML=LIN.map(l=>{const v=de(l[0]);return `<label class="${v.length?'':'nada'}"><input type="checkbox" value="${l[0]}" id="l-${l[0]}" ${eleg.has(l[0])?'checked':''}><span><b>${l[1]}</b><small>${v.length} ${v.length===1?'piso':'pisos'}${v.length?`<span class="con">, <span data-desde="${Math.min(...v.map(r=>r.p))}"></span></span>`:''}</small></span></label>`}).join('');
+  const ls=LIN.filter(l=>eleg.has(l[0])).map(l=>[l,muestra(l[0])]).filter(x=>x[1].length);
+  $('hojas').innerHTML=(ls.length>1?indice(ls):'')+ls.map(([l,v])=>{const n=Math.ceil(v.length/6);return Array.from({length:n},(_,i)=>hojaLinea(l,v.slice(i*6,i*6+6),v,i,n)).join('')}).join('');
+  $('volver').hidden=!sacados.size;$('volver').textContent=`Volver a poner los ${sacados.size} que sacaste`;if(sacados.size===1)$('volver').textContent='Volver a poner el que sacaste';
+  const tot=ls.reduce((a,x)=>a+x[1].length,0);
+  $('ayuda').textContent=(enCba()?cbaTxt():'')+(!eleg.size?'Marcá al menos una línea.':!ls.length?'Con ese filtro no hay pisos en las líneas marcadas. Marcá otra línea o cambiá el espesor.':`${tot} pisos en ${document.querySelectorAll('.marco').length} hojas. Tocá un piso para sacarlo${$('ltodo').checked?'.':' y entra el siguiente de la línea.'}`);
+  graba('lineas',[...eleg]);graba('sacados',[...sacados]);
+  escala();pintar();listo();
+}
+$('lineas').addEventListener('change',e=>{const v=e.target.value;e.target.checked?eleg.add(v):eleg.delete(v);dibujar();$('l-'+v).focus({preventScroll:true})});
+$('hojas').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){e.target.checked?fuera.delete(k):fuera.add(k);listo()}});
+$('hojas').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){sacados.add(b.dataset.x);dibujar()}});
+$('volver').addEventListener('click',()=>{sacados.clear();dibujar()});
+$('todas').addEventListener('click',()=>{LIN.forEach(l=>eleg.add(l[0]));dibujar()});
+$('ninguna').addEventListener('click',()=>{eleg.clear();dibujar()});
+for(const i of ['esp','agua','top','lcorto','ltodo'])$(i).addEventListener('change',dibujar);
+for(const i of ['zcba','zcaba'])$(i).addEventListener('change',()=>{graba('zona',$('zcba').checked?'cba':'caba');pintar()});
+
+$('hoy').addEventListener('click',()=>{tocado=false;poner(banco.venta);notaDolar();listo()});
+$('guardar').addEventListener('click',async()=>{
+  const b=$('guardar'),v=dolar;b.disabled=true;
+  try{await base.doc('config/dolar').set({venta:v,fecha:hoyISO(),fuente:'cargado a mano'});tocado=false;recibir({venta:v,fecha:hoyISO(),fuente:'cargado a mano'})}
+  catch{nota('No se pudo guardar. El PDF igual sale con el dólar que escribiste.',true)}
+  finally{b.disabled=false}
+});
+poner(RESPALDO.venta);dibujar();
+const recibir=d=>{if(!d||!ok(+d.venta)||!/^\d{4}-\d\d-\d\d$/.test(d.fecha))return;banco={venta:+d.venta,fecha:d.fecha,mano:d.fuente==='cargado a mano'};if(!tocado)poner(banco.venta);else pintar();notaDolar()};
+const tope=setTimeout(()=>{if(!banco){banco=RESPALDO;if(!tocado)poner(banco.venta);if(!sinp())nota(`No pude traer el dólar de hoy. Dejé el del ${dma(banco.fecha)}: revisalo antes de mandar.`,true)}},12000);
+// dólar oficial Banco Nación (venta), se lee solo al abrir; si falla la primera fuente prueba la segunda
+const pedir=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error(u);return r.json()};
+(async()=>{let v,f;
+  try{const d=await pedir('https://dolarapi.com/v1/dolares/oficial');v=d.venta;f=d.fechaActualizacion}
+  catch{try{const d=await pedir('https://api.bluelytics.com.ar/v2/latest');v=d.oficial.value_sell;f=d.last_update}catch{return}}
+  const dia=new Date(f).toLocaleDateString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'});
+  if(ok(+v)){clearTimeout(tope);recibir({venta:+v,fecha:dia,fuente:'Banco Nación'})}})();
+
+/* PDF: recorre las hojas ya dibujadas y copia fondos, líneas, fotos y textos a un A4 real */
+const FU={Anton:{400:'anton-400'},Oswald:{500:'oswald-500',600:'oswald-600'},'Hanken Grotesk':{400:'hanken-400',500:'hanken-500',600:'hanken-600',700:'hanken-700'}};
+const bytes={};const traer=u=>bytes[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()}).catch(e=>{delete bytes[u];throw e});
+async function armar(avance){
+  const {PDFDocument,rgb,PDFName,PDFString}=PDFLib, doc=await PDFDocument.create(), K=595.28/794, H=1123*K;
+  doc.registerFontkit(fontkit);doc.setTitle(sinp()?'Pisos flotantes | Pewen':'Pisos flotantes por precio | Pewen');doc.setAuthor('Pewen Pisos y Revestimientos');doc.setLanguage('es-AR');
+  await document.fonts.ready;
+  const fts={},imgs={},cx=document.createElement('canvas').getContext('2d');
+  for(const f in FU)for(const w in FU[f])fts[f+w]=await doc.embedFont(await traer('fonts/'+FU[f][w]+'.ttf'),{subset:true,features:{liga:false,kern:true}});
+  const col=c=>{const m=c.match(/[\d.]+/g).map(Number);return m[3]===0?null:rgb(m[0]/255,m[1]/255,m[2]/255)};
+  const hojas=elegidas(),pags={},irs=[];let i=0;
+  for(const h of hojas){
+    avance(++i,hojas.length);await new Promise(r=>setTimeout(r));
+    const p=pags[h.dataset.n]=doc.addPage([595.28,H]),o=h.getBoundingClientRect(),s=o.width/794;
+    const caja=r=>({x:(r.left-o.left)/s*K,y:H-(r.bottom-o.top)/s*K,width:r.width/s*K,height:r.height/s*K});
+    const foto=async e=>{const u=e.getAttribute('src');return imgs[u]??=await (u.endsWith('.png')?doc.embedPng(await traer(u)):doc.embedJpg(await traer(u)))};
+    const andar=async e=>{
+      const st=getComputedStyle(e);if(st.display==='none'||e.dataset.no)return;const c=caja(e.getBoundingClientRect()),bg=col(st.backgroundColor);
+      if(bg&&c.width&&c.height)p.drawRectangle({...c,color:bg});
+      if(e.tagName==='IMG'){const b=parseFloat(st.borderTopWidth)*K;if(b)p.drawRectangle({...c,color:col(st.borderTopColor)});const f=await foto(e),W=c.width-2*b,A=c.height-2*b,X=c.x+b,Y=c.y+b,z=Math.max(W/f.width,A/f.height),[ox,oy]=st.objectPosition.split(' ').map(v=>parseFloat(v)/100);
+        if(st.objectFit!=='cover'){p.drawImage(f,{x:X,y:Y,width:W,height:A});return}
+        // recorta la foto igual que en pantalla
+        const Q=PDFLib;p.pushOperators(Q.pushGraphicsState(),Q.moveTo(X,Y),Q.lineTo(X+W,Y),Q.lineTo(X+W,Y+A),Q.lineTo(X,Y+A),Q.closePath(),Q.clip(),Q.endPath());
+        p.drawImage(f,{x:X-(f.width*z-W)*ox,y:Y-(f.height*z-A)*(1-oy),width:f.width*z,height:f.height*z});p.pushOperators(Q.popGraphicsState());return}
+      const bt=parseFloat(st.borderTopWidth)*K,bb=parseFloat(st.borderBottomWidth)*K;
+      if(bt)p.drawRectangle({x:c.x,y:c.y+c.height-bt,width:c.width,height:bt,color:col(st.borderTopColor)});
+      if(bb)p.drawRectangle({x:c.x,y:c.y,width:c.width,height:bb,color:col(st.borderBottomColor)});
+      if(e.dataset.ir)irs.push([p,c,e.dataset.ir]);
+      if(e.tagName==='A'){const a=doc.context.register(doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[c.x,c.y,c.x+c.width,c.y+c.height],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(e.href)}}));p.node.addAnnot(a)}
+      for(const n of e.childNodes){
+        if(n.nodeType===1)await andar(n);
+        else if(n.nodeType===3&&n.data.trim()){
+          const fam=st.fontFamily.split(',')[0].replace(/["']/g,''),px=parseFloat(st.fontSize),f=fts[fam+st.fontWeight];
+          cx.font=`${st.fontWeight} ${px}px "${fam}"`;const asc=cx.measureText('H').fontBoundingBoxAscent;
+          const re=/\S+/g,r=document.createRange();let m;
+          while(m=re.exec(n.data)){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getBoundingClientRect();
+            p.drawText(st.textTransform==='uppercase'?m[0].toUpperCase():m[0],{x:(q.left-o.left)/s*K,y:H-((q.top-o.top)/s+asc)*K,size:px*K,font:f,color:col(st.color)})}
+        }}
+    };
+    await andar(h.firstElementChild);
+  }
+  for(const [p,c,k] of irs)if(pags[k])p.node.addAnnot(doc.context.register(doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[c.x,c.y,c.x+c.width,c.y+c.height],Border:[0,0,0],Dest:[pags[k].ref,'Fit']})));
+  return doc.save();
+}
+window.__armar=armar;
+$('pdf').addEventListener('click',async()=>{
+  const b=$('pdf');b.disabled=true;const modos=document.querySelectorAll('[name=modo]');modos.forEach(x=>x.disabled=true);
+  try{
+    const pdf=await armar((i,n)=>b.textContent=`Hoja ${i} de ${n}`);
+    b.textContent='Guardando…';
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=`Catalogo flotantes Pewen ${enCba()?'entrega inmediata ':''}${sinp()?'sin precios ':$('zcba').checked?'Cordoba ':'CABA '}${hoyISO().split('-').reverse().join('-')}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    nota(sinp()?'Listo, ya tenés el catálogo sin precios para mandar.':'Listo, ya tenés el PDF con precios para mandar.',false,true);
+  }catch(e){
+    nota('No pude armar el PDF. Revisá la conexión y probá de nuevo.',true);
+  }finally{listo();modos.forEach(x=>x.disabled=false)}
+});
+}
+</script>
+</body>
+</html>
