@@ -74,7 +74,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 <div id="nota" role="status">Cargando el dólar del día…</div>
 </div></header>
 <section class="elegir"><h2>Elegí las líneas</h2><div id="lineas"></div>
-<div class="filtros"><label>Espesor <select id="esp"></select></label><label><input type="checkbox" id="agua">Solo con manta incluida</label>
+<div class="filtros"><label>Espesor <select id="esp"></select></label><label><input type="checkbox" id="agua">Solo con manta incluida</label><label><input type="checkbox" id="top">Solo los pisazos</label>
 <button class="lnk" id="todas" type="button">Marcar todas</button><button class="lnk" id="ninguna" type="button">Desmarcar todas</button><button class="lnk" id="volver" type="button" hidden></button></div>
 <p id="ayuda" role="status"></p></section>
 <main class="hojas" id="hojas"></main>
@@ -287,12 +287,22 @@ const ini=lee('lineas',['eco','ofe','aqb','roy']);
 const eleg=new Set(ini),sacados=new Set(lee('sacados',[])),fuera=new Set();
 if(lee('zona','cba')==='caba')$('zcaba').checked=true;
 const num=n=>n.toLocaleString('es-AR');
+const BIS=new Set(["20223", "20224", "20226", "20227", "20305", "20306", "20307", "20313", "20314", "20316", "23079", "25039", "25040", "25041", "25330", "25331", "25332", "25333", "25334", "25443", "25656"]),SIN=new Set(["25644", "25648"]); // con bisel (MAXIPISO y lista) y con textura sincronizada
+const n_=s=>parseFloat(String(s).replace(',','.'))||0,tiene=(S,r)=>r.c.split(' y ').some(c=>S.has(c));
+const chip=(t,c)=>`<span style="background: ${c}; color: #1A1A1A; ${OS}; font-size: 15px; line-height: 1.2; padding: 2px 8px; white-space: nowrap">${t}</span>`;
+const destaca=(r,w)=>{const v=virtudes(r);return v.length?`<div style="position: absolute; left: 8px; bottom: 8px; max-width: ${w}px; display: flex; flex-wrap: wrap-reverse; gap: 4px">${v.map(x=>chip(...x)).join('')}</div>`:''};
+const PZ='<strong>Pisazo:</strong> más grueso o más resistente, al precio de uno común. ';
+/* Destacados: lo que hace bueno a cada piso salta a la vista. Pisazo = más grueso (más de 5,5 mm) o capa de 0,55 o más,
+   y que no cueste más que un piso común de 4 o 5 mm (el 75% de los comunes vale eso o menos) */
+const comun=D.filter(r=>n_(r.e)<=5&&n_(r.cp)<=.3&&r.g!=='peg').map(r=>r.p).sort((a,b)=>a-b),TOPE=comun[Math.floor(comun.length*.75)];
+const pz=r=>r.p>TOPE?'':n_(r.e)>5.5?`${r.e} a precio de 4 mm`:n_(r.cp)>=.55?`capa ${r.cp} a precio común`:'';
+const virtudes=r=>[n_(r.e)>5.5&&['Extra grueso: '+r.e,'#FBB748'],n_(r.cp)>=.5&&['Capa '+r.cp,'#FFFFFF'],tiene(BIS,r)&&['Con bisel','#FFFFFF'],tiene(SIN,r)&&['Textura sincronizada','#FFFFFF']].filter(Boolean);
 const mm=[...new Set(D.map(r=>r.e))].sort((a,b)=>parseFloat(a.replace(',','.'))-parseFloat(b.replace(',','.')));
 $('esp').innerHTML='<option value="">Todos</option>'+mm.map(e=>`<option>${e}</option>`).join('');
-const pasa=r=>(!$('esp').value||r.e===$('esp').value)&&(!$('agua').checked||r.b);
+const pasa=r=>(!$('esp').value||r.e===$('esp').value)&&(!$('agua').checked||r.b)&&(!$('top').checked||pz(r));
 const de=g=>D.filter(r=>r.g===g&&pasa(r)&&!sacados.has(r.c));
 const tope6=g=>g==='aqb'?8:6; // los Aqua Blue de 7,5 entran todos en una hoja
-const muestra=g=>{let v=de(g);if(!$('ltodo').checked)v=[...v].sort((a,b)=>(b.d||0)-(a.d||0)||b.s-a.s).slice(0,tope6(g));return v.sort((a,b)=>a.p-b.p||b.s-a.s)};
+const muestra=g=>{let v=de(g);if(!$('ltodo').checked)v=[...v].sort((a,b)=>!!pz(b)-!!pz(a)||(b.d||0)-(a.d||0)||b.s-a.s).slice(0,tope6(g));return v.sort((a,b)=>a.p-b.p||b.s-a.s)};
 const rango=v=>`${Math.min(...v.map(r=>r.p))},${Math.max(...v.map(r=>r.p))}`;
 const pie=(t,wa)=>`<div style="margin: auto 44px 10px; font-size: 15.5px; line-height: 1.35; color: #4A4A48">${t}</div><div style="flex: none; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 84px; padding: 0 44px; background: #FBB748; text-decoration: none; color: #1A1A1A"><div style="${OS}; font-size: 25px">${wa}</div><div style="${AN}; font-size: 34px">PEWEN PISOS</div></div>`;
 const aparte=(m,nota)=>`<span class="con">Precio por m² solo del piso, con IVA, pago en efectivo. <span data-d="tapa"></span> Aparte van</span><span class="sin">Además del piso van</span> ${m}zócalos, varillas, colocación y envío.`;
@@ -304,17 +314,18 @@ function indice(ls){
   ?`<div style="flex: 1; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start"><h2 style="margin: 0; ${AN}; font-size: ${t?34:h>150?46:36}px; line-height: 1.1; text-transform: uppercase; white-space: nowrap">${l[1]}</h2><div class="con" style="margin-top: 2px; ${OS}; font-size: ${h>150?30:25}px; line-height: 1.25"><span data-r="${rango(v)}"></span> el m²</div><div style="margin-top: 4px; font-size: ${h>150?20:17}px; line-height: 1.3; font-weight: 500">${l[4]}</div></div>`
   :`<div style="flex: 1; padding: 0 30px 0 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><h2 style="margin: 0; ${AN}; font-size: ${h>70?26:22}px; line-height: 1.15; text-transform: uppercase; white-space: nowrap">${l[1]}</h2><div style="font-size: ${h>70?16:14}px; line-height: 1.25; font-weight: 500; white-space: nowrap">${l[4]}</div></div><div class="con" style="${OS}; font-size: ${h>70?26:23}px; line-height: 1.2; white-space: nowrap"><span data-r="${rango(v)}"></span></div></div>`)+'</div>'}).join('')}</div>`+pie(aparte('manta (salvo en los que la incluyen), '),'Decinos cuál te gustó'));
 }
+const pisazo=t=>`<span style="background: #1A1A1A; color: #FBB748; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">PISAZO: ${t}</span>`;
 const cartel=(t,c,k='#1A1A1A')=>`<span style="background: ${c}; color: ${k}; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">${t}</span>`;
 // mix: la línea tiene pisos con y sin manta, así que cada uno lo aclara
-const ficha=(r,mix,chica)=>{const h=chica?104:158,w=chica?66:88,c=(r.s<100?cartel(`Últimos ${r.s} m²`,'#EE5430'):'')+(mix?r.b?cartel('Manta incluida','#FFFFFF'):cartel('Manta aparte','#1A1A1A','#FFFFFF'):'');
+const ficha=(r,mix,chica)=>{const h=chica?104:158,w=chica?66:88,c=(pz(r)?pisazo(pz(r)):'')+(r.s<100?cartel(`Últimos ${r.s} m²`,'#EE5430'):'')+(mix?r.b?cartel('Manta incluida','#FFFFFF'):cartel('Manta aparte','#1A1A1A','#FFFFFF'):'');
   const esp=`${r.l?r.l+', ':''}${r.e}, capa ${r.cp}`;
-  return `<div style="position: relative; width: 343px"><div style="position: relative; width: 343px; height: ${h}px"><img src="img/${r.f}" alt="Piso ${r.n}" style="width: 343px; height: ${h}px; object-fit: cover; object-position: 50% 70%; display: block">${r.b2?`<img src="img/${r.b2}" alt="Muestra de ${r.n}" style="position: absolute; right: 8px; bottom: 8px; width: ${w}px; height: ${w}px; box-sizing: border-box; border: 3px solid #FFFFFF; object-fit: cover">`:''}${c?`<div style="position: absolute; left: 8px; top: 8px; display: flex; gap: 6px">${c}</div>`:''}</div>
+  return `<div style="position: relative; width: 343px"><div style="position: relative; width: 343px; height: ${h}px"><img src="img/${r.f}" alt="Piso ${r.n}" style="width: 343px; height: ${h}px; object-fit: cover; object-position: 50% 70%; display: block">${r.b2?`<img src="img/${r.b2}" alt="Muestra de ${r.n}" style="position: absolute; right: 8px; bottom: 8px; width: ${w}px; height: ${w}px; box-sizing: border-box; border: 3px solid #FFFFFF; object-fit: cover">`:''}${c?`<div style="position: absolute; left: 8px; top: 8px; right: 52px; display: flex; flex-wrap: wrap; gap: 6px">${c}</div>`:''}${destaca(r,r.b2?327-w-8:327)}</div>
 <h2 style="margin: 6px 0 0; ${OS}; font-size: ${r.n.length>25?21:25}px; line-height: 30px; white-space: nowrap">${r.n}</h2>
 <div style="margin-top: 2px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 15px; line-height: 1.35; white-space: nowrap">${chica?`${r.m}, caja ${num(r.k)} m²<br>cód. ${r.c}`:`${esp}<br>${r.m}<br>caja ${num(r.k)} m² · cód. ${r.c}`}</div><div class="con" style="${AN}; font-size: 32px; line-height: 1.15; white-space: nowrap"><span data-p="${r.p}"></span></div></div><button class="x" type="button" data-no="1" data-x="${r.c}" aria-label="Sacar ${r.n}" title="Sacar este piso"></button></div>`};
 function hojaLinea(l,v,todo,i,n){
   const traen=todo.every(r=>r.b),mix=!traen&&D.some(r=>r.g===l[0]&&r.b),chica=v.length>6;
   return marco(l[0]+i,`<div style="flex: none; height: 148px; box-sizing: border-box; padding: 14px 44px 16px; background: ${l[2]}; color: ${l[3]}; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch"><h1 style="margin: 0; ${AN}; font-size: ${l[1].length>20?48:58}px; line-height: 1.1; text-transform: uppercase; white-space: nowrap">${l[1]}</h1><div style="display: flex; justify-content: space-between; align-items: center"><div style="${OS}; font-size: 31px; line-height: 1.2"><span class="con"><span data-r="${rango(todo)}"></span> el m²</span><span class="sin" style="font-size: 24px">${l[4]}</span></div><span style="background: #FFFFFF; color: #1A1A1A; ${OS}; font-size: 20px; line-height: 1.2; padding: 4px 12px">${n>1?`Hoja ${i+1} de ${n}`:mix?'Fijate cuál trae manta':traen?'Manta incluida':l[5]}</span></div></div><div style="padding: 18px 44px 0; display: grid; grid-template-columns: repeat(2, 343px); gap: ${chica?10:14}px 20px">${v.map(r=>ficha(r,mix,chica)).join('')}</div>`
-  +pie((chica?'7,5 mm: 6 de piso + 1,5 de manta. Capa de 0,5 mm, aguanta mucho tránsito. ':'<strong>Capa:</strong> protege del desgaste; más alta, más aguante (en mm). ')+aparte(l[0]==='peg'?'adhesivo, ':traen?'':mix?'manta (salvo en los que dicen incluida), ':'manta, '),'¿Te gustó uno? Avisanos cuál'));
+  +pie((v.some(r=>pz(r))?PZ:'')+(chica?'7,5 mm: 6 de piso + 1,5 de manta. Capa de 0,5 mm, aguanta mucho tránsito. ':'<strong>Capa:</strong> protege del desgaste; más alta, más aguante (en mm). ')+aparte(l[0]==='peg'?'adhesivo, ':traen?'':mix?'manta (salvo en los que dicen incluida), ':'manta, '),'¿Te gustó uno? Avisanos cuál'));
 }
 function dibujar(){
   $('lineas').innerHTML=LIN.map(l=>{const v=de(l[0]);return `<label class="${v.length?'':'nada'}"><input type="checkbox" value="${l[0]}" id="l-${l[0]}" ${eleg.has(l[0])?'checked':''}><span><b>${l[1]}</b><small>${v.length} ${v.length===1?'piso':'pisos'}${v.length?`<span class="con">, <span data-desde="${Math.min(...v.map(r=>r.p))}"></span></span>`:''}</small></span></label>`}).join('');
@@ -332,7 +343,7 @@ $('hojas').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(
 $('volver').addEventListener('click',()=>{sacados.clear();dibujar()});
 $('todas').addEventListener('click',()=>{LIN.forEach(l=>eleg.add(l[0]));dibujar()});
 $('ninguna').addEventListener('click',()=>{eleg.clear();dibujar()});
-for(const i of ['esp','agua','lcorto','ltodo'])$(i).addEventListener('change',dibujar);
+for(const i of ['esp','agua','top','lcorto','ltodo'])$(i).addEventListener('change',dibujar);
 for(const i of ['zcba','zcaba'])$(i).addEventListener('change',()=>{graba('zona',$('zcba').checked?'cba':'caba');pintar()});
 
 $('hoy').addEventListener('click',()=>{tocado=false;poner(banco.venta);notaDolar();listo()});
