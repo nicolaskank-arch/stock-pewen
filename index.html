@@ -326,7 +326,7 @@ var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9bYvlWTbq8h736zhANFc
 // revisarActualizacion() más abajo. Si no se toca acá, un cambio nuevo
 // publicado en GitHub Pages puede quedar invisible para el que ya tenía la
 // pestaña abierta.
-var APP_BUILD = "2026-10-27b";
+var APP_BUILD = "2026-12-26a";
 
 // Orden preferido y etiquetas. Los chips se arman según qué categorías haya en el stock.
 // Orden de las solapas: es el que pidió Nicolás, por cómo se venden.
@@ -818,7 +818,10 @@ var LINK_AJENO=/\/producto\/[^\/]*(angulo|capuchon|homogeneos|heterogeneos)/i;
 // fotos hay. Se usan solo si no hay otra; no se agrega link, para no mandar al
 // cliente a la web de Maxipiso.
 var MAXIPISO_IMG='https://res.cloudinary.com/dnaom2evd/image/upload/';
-var FOTOS_MAXIPISO={'24933':2, '25341':2};   // Edge, Manara
+var FOTOS_MAXIPISO={'24933':2, '25341':2, '25497':1, '25498':1};   // Edge, Manara, deck Slim Teak y Slim Shallow Coffee
+// Fotos que no están ni en la planilla ni en la web: porcelanatos Villagres (de villagres.com.br, guardadas en fotos/) y Columbia (web Pewen)
+var FOTOS_EXTRA={'25631':['fotos/25631-1.jpg','fotos/25631-2.jpg'],'25632':['fotos/25632-1.jpg','fotos/25632-2.jpg'],'25627':['fotos/25627-1.jpg','fotos/25627-2.jpg'],'25629':['fotos/25629-1.jpg','fotos/25629-2.jpg'],'25633':['fotos/25633-1.jpg','fotos/25633-2.jpg'],'22439':['https://www.pewenpisos.com.ar/wp-content/uploads/Max-core-Aquablue-Kentucky.jpg']};
+function fotosExtra(p){ var l=FOTOS_EXTRA[p.sku]; if(!l || (p.fotos&&p.fotos.length) || p.foto) return; p.fotos=l.map(function(u){ return {u:u, d:u, c:u, o:'extra', n:''}; }); p.foto=p.fotos[0].u; }
 
 function fotosMaxipiso(p){
   var n=FOTOS_MAXIPISO[p.sku]||0;
@@ -832,7 +835,7 @@ function fotosMaxipiso(p){
 }
 
 function corregirWeb(lista){
-  (lista||[]).forEach(fotosMaxipiso);
+  (lista||[]).forEach(fotosMaxipiso); (lista||[]).forEach(fotosExtra);
   (lista||[]).forEach(function(p){
     var r=null, nom=String(p.nombre||'').trim();
     for(var i=0;i<CORRECCIONES.length && !r;i++){
