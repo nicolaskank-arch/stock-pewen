@@ -208,6 +208,11 @@ for(const i of ['esp','top','lcorto','ltodo'])$(i).addEventListener('change',dib
 /* Metros en vivo: se lee la planilla de stock (la misma de la página de stock) al abrir, cada 5 minutos y al volver a la pestaña */
 const cargarStock=()=>fetch('https://script.google.com/macros/s/AKfycbw9bYvlWTbq8h736zhANFcbV5ALWkCT6CW6iwj7ymfcFNXtiNnRnbCsjFzgHBdMxdJh/exec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)return;const m={};for(const p of d.productos||[])m[p.id]=p;
   for(const r of D){let s=0;for(const id of r.ids){const p=m[id];if(p)s+=r.cj?(+p.cajas||0)*(r.u==='m²'?r.k:1):(+p.m2||0)}r.s=Math.round(s*100)/100}
+  // productos nuevos de la planilla que todavía no tienen ficha: entran igual, con foto genérica y "Consultar"
+  const conocidos=new Set(D.flatMap(r=>r.ids)),TT={vinilico:'v',flotante:'f',porcelanato:'p',revestimiento:'r',deck:'d'};
+  for(const p of d.productos||[]){const t=TT[p.categoria],q=+p.m2||+p.cajas||0;if(!t||!q||conocidos.has(p.id)||/grampa|clip/i.test(p.nombre))continue;
+    const x=(p.tipo+' '+p.nombre).toUpperCase(),g=t==='v'?(/AQUA/.test(x)?'v-aqb':/OFERTA/.test(x)?'v-ofe':'v-hom'):t==='f'?(/ORCA/.test(x)?'f-orc':/WATER/.test(x)?'f-wr':'f-ofe'):t==='p'?'p-por':t==='d'?(/BALDOSA/.test(x)?'d-dbal':'d-dwpc'):(/PIEDRA/.test(x)?'r-rpie':/SLIM/.test(x)?'r-rsli':/ACUSTICO/.test(x)?'r-racu':/EXTERIOR|SIDING/.test(x)?'r-rext':'r-rint');
+    D.push({t,g,c:p.sku||'',n:String(p.nombre).replace(/¡?ULTIM[OA]S (CAJAS|LISTONES)!?|\(.*?\)/gi,'').trim(),e:/x/i.test(p.mm||'')?'':(p.mm||'').toLowerCase(),m:/x/i.test(p.mm||'')?p.mm:'',k:0,p:null,s:q,f:'sinfoto.jpg',u:g==='r-rpie'?'unidad':'m²',ids:[p.id],nuevo:1});conocidos.add(p.id)}
   stockCba={fecha:String(d.actualizado||hoyISO()),vivo:true};dibujar()}).catch(()=>{});
 cargarStock();setInterval(cargarStock,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarStock()});
 
