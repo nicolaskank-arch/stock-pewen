@@ -30,7 +30,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 :focus-visible{outline:3px solid #80ADDA;outline-offset:2px}
 #nota{flex:1 1 100%;font-size:14px;color:#D4D4D2;min-height:21px}
 .lnk[hidden]{display:none}#nota a{color:#FBB748}#nota.mal{color:#FBB748;font-weight:600}
-.hojas{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px}
+.hojas{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px}
 .papel{position:relative;overflow:hidden;aspect-ratio:794/1123;background:#fff;box-shadow:0 2px 12px #0003}
 .hoja{position:absolute;left:0;top:0;width:794px;height:1123px;transform-origin:0 0;font-variant-ligatures:none;color-scheme:light;line-height:normal}
 .hoja a{color:#1A1A1A}
@@ -59,6 +59,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 .x::after{content:"";position:absolute;right:8px;top:8px;width:52px;height:52px;border-radius:50%;background:#1A1A1Acc linear-gradient(#fff,#fff) center/24px 4px no-repeat}
 .x:hover::after{background-color:#EE5430}
 .sinp .zona{display:none}
+@media(max-width:600px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 </style>
 </head>
 <body>

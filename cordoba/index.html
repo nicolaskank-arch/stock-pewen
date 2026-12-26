@@ -30,7 +30,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 :focus-visible{outline:3px solid #80ADDA;outline-offset:2px}
 #nota{flex:1 1 100%;font-size:14px;color:#D4D4D2;min-height:21px}
 .lnk[hidden]{display:none}#nota a{color:#FBB748}#nota.mal{color:#FBB748;font-weight:600}
-.hojas{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px}
+.hojas{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px}
 .papel{position:relative;overflow:hidden;aspect-ratio:794/1123;background:#fff;box-shadow:0 2px 12px #0003}
 .hoja{position:absolute;left:0;top:0;width:794px;height:1123px;transform-origin:0 0;font-variant-ligatures:none;color-scheme:light;line-height:normal}
 .hoja a{color:#1A1A1A}
@@ -59,6 +59,7 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 .x::after{content:"";position:absolute;right:8px;top:8px;width:52px;height:52px;border-radius:50%;background:#1A1A1Acc linear-gradient(#fff,#fff) center/24px 4px no-repeat}
 .x:hover::after{background-color:#EE5430}
 .sinp .zona{display:none}
+@media(max-width:600px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .tipo-h{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;margin:12px 0 0;font:600 19px/1.2 Oswald,sans-serif}.tipo-h .lnk{height:auto;font-size:15px;color:light-dark(#753748,#FBB748)}
 </style>
 </head>
@@ -67,7 +68,6 @@ button{height:44px;border:0;border-radius:4px;padding:0 20px;font:700 16px "Hank
 <h1>Stock Córdoba: entrega inmediata</h1>
 <fieldset class="modo" aria-label="Cantidad de pisos"><label><input type="radio" name="largo" id="lcorto">6 por línea</label><label><input type="radio" name="largo" id="ltodo" checked>Todos</label></fieldset>
 <fieldset class="modo" aria-label="Precios"><label><input type="radio" name="modo" id="mcon" checked>Con precios</label><label><input type="radio" name="modo" id="msin">Sin precios</label></fieldset>
-<fieldset class="modo zona" aria-label="Zona"><label><input type="radio" name="zona" id="zcba" checked>Córdoba</label><label><input type="radio" name="zona" id="zcaba">CABA</label></fieldset>
 <label class="dolar" for="dolar">Dólar $ <input id="dolar" inputmode="decimal" autocomplete="off"></label>
 <button id="guardar" class="lnk" type="button" hidden>Guardar como dólar del día</button>
 <button id="hoy" class="lnk" type="button" hidden>Volver al del Banco Nación</button>
@@ -96,7 +96,7 @@ const ok=v=>v>=300&&v<=20000;
 const escala=()=>document.querySelectorAll('.papel').forEach(m=>m.clientWidth&&(m.firstElementChild.style.transform='scale('+m.clientWidth/794+')'));
 const ro=new ResizeObserver(escala);ro.observe(document.querySelector('.hojas'));escala();
 const propio=()=>!banco||Math.abs(dolar-banco.venta)>.004;
-const zona=()=>$("zcba").checked?1.5:1; // recargo por m² en dólares: Córdoba +1,5 y CABA +1
+const zona=()=>1.5; // valor Córdoba: lista + U$S 1,5 (solo pisos) // recargo por m² en dólares: Córdoba +1,5 y CABA +1
 function pintar(){
   document.querySelectorAll('[data-p]').forEach(e=>e.textContent=pesos(e.dataset.ars?+e.dataset.p:(+e.dataset.p+(e.dataset.z?zona():0))*dolar));
   document.querySelectorAll('[data-r]').forEach(e=>{const [a,b]=e.dataset.r.split(',').map(v=>(e.dataset.ars?+v:(+v+(e.dataset.z?zona():0))*dolar)/1000);const x=Math.floor(a),y=Math.ceil(b);e.textContent=b-a<.01?pesos(a*1000):`$${x} a $${y} mil`});
@@ -133,7 +133,6 @@ const lee=(k,v)=>{try{return JSON.parse(localStorage.getItem('cba-'+k))??v}catch
 const minq=r=>r.u==='unidad'?1:10,vale=r=>r.s>=minq(r); // menos de 10 m² (o de 1 unidad) no se muestra
 const conStock=g=>D.some(r=>r.g===g&&vale(r));
 const eleg=new Set(lee('lineas',null)??LIN.map(l=>l[0])),sacados=new Set(lee('sacados',[])),fuera=new Set();
-if(lee('zona','cba')==='caba')$('zcaba').checked=true;
 const num=n=>n.toLocaleString('es-AR');
 const BIS=new Set(["11687", "11688", "12072", "12073", "14165", "14166", "14482", "14691", "14704", "14759", "15668", "15976", "16095", "16999", "17002", "17006", "17933", "18180", "18210", "18275", "18349", "18350", "18351", "18916", "18946", "19008", "19009", "19011", "19021", "19189", "19210", "19214", "19319", "19320", "19325", "19329", "19330", "19332", "19338", "19340", "19377", "19385", "20222", "20223", "20224", "20226", "20227", "20298", "20299", "20305", "20306", "20307", "20313", "20314", "20316", "20522", "20708", "20805", "21904", "22567", "23010", "23079", "23543", "23554", "23555", "23559", "23565", "23572", "23575", "23760", "23766", "23767", "23806", "24391", "24392", "24414", "24568", "24571", "24573", "24644", "24648", "24649", "24650", "24651", "24652", "24653", "24654", "24655", "24695", "24698", "24729", "24737", "24738", "24742", "24758", "24781", "24782", "24783", "24827", "24828", "24830", "24831", "24856", "24883", "24933", "24934", "25039", "25040", "25041", "25075", "25076", "25077", "25078", "25079", "25080", "25082", "25083", "25203", "25204", "25206", "25209", "25210", "25282", "25283", "25284", "25330", "25331", "25332", "25333", "25334", "25340", "25341", "25443", "25507", "25560", "25656", "5622"]),SIN=new Set(['25644','25648']); // con bisel (MAXIPISO y lista) y con textura sincronizada
 const n_=s=>parseFloat(String(s).replace(',','.'))||0,tiene=(S,r)=>r.c.split(' y ').some(c=>S.has(c));
@@ -168,13 +167,14 @@ function indice(ls){
 }
 const pisazo=t=>`<span style="background: #1A1A1A; color: #FBB748; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">IMBATIBLE: ${t}</span>`;
 const cartel=(t,c,k='#1A1A1A')=>`<span style="background: ${c}; color: ${k}; ${OS}; font-size: 17px; line-height: 1.2; padding: 3px 10px">${t}</span>`;
-const ficha=(r,mix,chica)=>{const h=chica?104:158,w=chica?66:88,c=(pz(r)?pisazo(pz(r)):'')+(r.u!=='unidad'&&r.s<100?cartel(`Últimos ${num(Math.round(r.s))} m²`,'#EE5430'):r.u==='unidad'&&r.s<6?cartel(`Últimas ${r.s}`,'#EE5430'):'')
+const ficha=(r,mix,chica)=>{const h=chica?92:138,w=chica?60:84,c=(pz(r)?pisazo(pz(r)):'')+(r.u!=='unidad'&&r.s<30?cartel('Últimos metros','#EE5430'):r.u==='unidad'&&r.s<4?cartel('Últimas unidades','#EE5430'):'')
    +(r.t==='v'&&mix?(r.b?cartel('Manta incluida','#FFFFFF'):cartel('Manta aparte','#1A1A1A','#FFFFFF')):r.t==='f'&&r.b?cartel(r.b==='corcho'?'Manta de corcho incluida':'Manta incluida','#FFFFFF'):'');
   const esp=r.t==='v'?`${r.l?r.l+', ':''}${r.e}, capa ${r.cp}`:r.t==='f'?`${r.l&&lin(r.g)[1]!==r.l?r.l+', ':''}${r.e}${r.ac?', AC'+r.ac:''}`:(r.e||'');
   const cj=r.u==='m²'&&r.k?`caja ${num(r.k)} m² · `:'';
+  const hay=`<strong>En stock: ${r.u==='unidad'?num(r.s)+(r.s===1?' unidad':' unidades'):num(Math.floor(r.s))+' m²'}</strong>`;
   return `<div style="position: relative; width: 343px"><div style="position: relative; width: 343px; height: ${h}px"><img src="img/${r.f}" alt="${r.n}" style="width: 343px; height: ${h}px; object-fit: cover; object-position: 50% 70%; display: block">${r.b2?`<img src="img/${r.b2}" alt="Muestra de ${r.n}" style="position: absolute; right: 8px; bottom: 8px; width: ${w}px; height: ${w}px; box-sizing: border-box; border: 3px solid #FFFFFF; object-fit: cover">`:''}${c?`<div style="position: absolute; left: 8px; top: 8px; right: 52px; display: flex; flex-wrap: wrap; gap: 6px">${c}</div>`:''}${destaca(r,r.b2?327-w-8:327)}</div>
 <h2 style="margin: 6px 0 0; ${OS}; font-size: ${r.n.length>25?21:25}px; line-height: 30px; white-space: nowrap">${r.n}</h2>
-<div style="margin-top: 2px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 15px; line-height: 1.35; white-space: nowrap">${chica?`${r.m}, caja ${num(r.k)} m²<br>cód. ${r.c}`:`${[esp,r.m].filter(Boolean).join('<br>')}<br>${cj}cód. ${r.c}`}</div><div class="con" style="${AN}; font-size: 32px; line-height: 1.15; white-space: nowrap; text-align: right"><span data-p="${r.p}"${px([r])}></span>${por(r)}</div></div><button class="x" type="button" data-no="1" data-x="${r.c}" aria-label="Sacar ${r.n}" title="Sacar este producto"></button></div>`};
+<div style="margin-top: 2px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 15px; line-height: 1.35; white-space: nowrap">${chica?`${r.m}, caja ${num(r.k)} m²<br>cód. ${r.c}<br>${hay}`:`${[esp,r.m].filter(Boolean).join('<br>')}<br>${cj}cód. ${r.c}<br>${hay}`}</div><div class="con" style="${AN}; font-size: 32px; line-height: 1.15; white-space: nowrap; text-align: right"><span data-p="${r.p}"${px([r])}></span>${por(r)}</div></div><button class="x" type="button" data-no="1" data-x="${r.c}" aria-label="Sacar ${r.n}" title="Sacar este producto"></button></div>`};
 function hojaLinea(l,v,todo,i,n){
   const t=l[6],traen=todo.every(r=>r.b),mix=t==='v'&&!traen&&todo.some(r=>r.b),chica=v.length>6,rg=todo.every(r=>r.ars)||!todo.some(r=>r.ars);
   const nota=(v.some(r=>pz(r))?PZ:'')+(t==='v'?(chica?'7,5 mm: 6 de piso + 1,5 de manta. Capa de 0,5 mm, aguanta mucho tránsito. ':'<strong>Capa:</strong> protege del desgaste; más alta, más aguante (en mm). '):t==='f'?(v.some(r=>r.ac)?'<strong>AC:</strong> resistencia al desgaste; más alto, más aguante. ':''):'')
@@ -203,7 +203,6 @@ $('volver').addEventListener('click',()=>{sacados.clear();dibujar()});
 $('todas').addEventListener('click',()=>{LIN.forEach(l=>eleg.add(l[0]));dibujar()});
 $('ninguna').addEventListener('click',()=>{eleg.clear();dibujar()});
 for(const i of ['esp','top','lcorto','ltodo'])$(i).addEventListener('change',dibujar);
-for(const i of ['zcba','zcaba'])$(i).addEventListener('change',()=>{graba('zona',$('zcba').checked?'cba':'caba');pintar()});
 /* Metros en vivo: se lee la planilla de stock (la misma de la página de stock) al abrir, cada 5 minutos y al volver a la pestaña */
 const cargarStock=()=>fetch('https://script.google.com/macros/s/AKfycbw9bYvlWTbq8h736zhANFcbV5ALWkCT6CW6iwj7ymfcFNXtiNnRnbCsjFzgHBdMxdJh/exec',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)return;const m={};for(const p of d.productos||[])m[p.id]=p;
   for(const r of D){let s=0;for(const id of r.ids){const p=m[id];if(p)s+=r.cj?(+p.cajas||0)*(r.u==='m²'?r.k:1):(+p.m2||0)}r.s=Math.round(s*100)/100}
